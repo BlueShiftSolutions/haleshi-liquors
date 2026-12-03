@@ -1,0 +1,19 @@
+@extends('storefront')
+
+@section('title', 'About us | Haleshi Mart')
+@section('description', 'About Haleshi Mart, a bottle shop in Nepal.')
+
+@section('content')
+    <div class="shell page-section prose-page">
+        <h1>About Haleshi Mart</h1>
+        <p class="page-intro">{{ $store?->description ?: 'Haleshi Mart is a bottle shop in Nepal. Our catalogue helps you check bottle sizes, prices and availability before visiting the store.' }}</p>
+        <div class="information-panel">
+            <h2>Plan your visit</h2>
+            <p>Browse the catalogue or check store details and opening hours.</p>
+            <div class="page-actions">
+                <a class="button" href="{{ route('catalogue') }}">Browse catalogue</a>
+                <a class="text-link" href="{{ route('contact') }}">Contact and location</a>
+            </div>
+        </div>
+    </div>
+@endsection

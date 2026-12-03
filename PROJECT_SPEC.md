@@ -27,7 +27,7 @@ Use white, deep red and dark typography, generous spacing and restrained motion.
 4. Database, image, search and filtering integration.
 5. Production performance, security, accessibility, SEO and deployment preparation.
 
-Milestone 1B replaces the initial technology stack with Laravel 13, Blade, Tailwind and MySQL or MariaDB for conventional PHP shared hosting. The annual hosting target is NPR 1,500–2,500, subject to renewal pricing and compatibility. The current authorization covers Milestone 1B. Each subsequent milestone requires explicit approval.
+Milestone 1B replaces the initial technology stack with Laravel 13, Blade, Tailwind and MySQL or MariaDB for conventional PHP shared hosting. The annual hosting target is NPR 1,500–2,500, subject to renewal pricing and compatibility. Milestone 1B is approved. The current authorization covers Milestone 2 public website development and local verification. Each subsequent milestone requires explicit approval.
 
 ## Launch acceptance
 

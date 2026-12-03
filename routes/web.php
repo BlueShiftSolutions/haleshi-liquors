@@ -2,9 +2,15 @@
 
 use App\Http\Controllers\AdminSessionController;
 use App\Http\Controllers\ProductImageController;
+use App\Http\Controllers\StorefrontController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome')->name('home');
+Route::get('/', [StorefrontController::class, 'home'])->name('home');
+Route::get('/catalogue', [StorefrontController::class, 'catalogue'])->name('catalogue');
+Route::get('/catalogue/{slug}', [StorefrontController::class, 'product'])->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')->name('products.show');
+Route::get('/about', [StorefrontController::class, 'information'])->defaults('page', 'about')->name('about');
+Route::get('/contact', [StorefrontController::class, 'information'])->defaults('page', 'contact')->name('contact');
+Route::view('/privacy', 'privacy')->name('privacy');
 Route::get('/robots.txt', function () {
     $indexable = app()->isProduction() && config('site.indexable');
 

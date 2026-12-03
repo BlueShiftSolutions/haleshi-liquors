@@ -24,6 +24,13 @@ Eloquent supplies bound parameters and relationships. The database enforces nonn
 
 Public product lookups must start with the `published()` scope. It excludes missing/future publication times and any archive marker. The public image endpoint applies that scope across the product relationship. Extend this boundary to product pages, search, sitemap and any future structured data. The schema indexes category and visibility lookups, featured products, and variant prices and provides full-text search over name and brand. Use bound search parameters, deterministic pagination, and keep price and stock filters tied to variants. Application datetimes are UTC, while opening interval times represent Nepal local time.
 
+## Storefront reads and assets
+
+The public controllers render Blade from Eloquent. Catalogue search matches bounded name and brand terms with escaped, bound LIKE parameters. It uses substring matching for a small in-store catalogue. The full-text index remains available if a larger inventory calls for a different search strategy. A price range checks both limits against the same variant and lists only matching variants. Results are ordered by name and ID, eight at a time, and preserve validated filters in pagination links.
+
+Catalogue cards eager-load their categories, matching variants and first image. The populated catalogue uses six SELECTs, including its count and category options, as verified by its feature test. Home and related sections cap card lists at four. Image URLs recheck publication status at request time and retain no-store behavior. The hero uses a WebP source set, generated demo images are optimized WebP, and cards load their images lazily. Apache can cache static WebP and versioned CSS for one day when mod_headers is available.
+
+The local preview command seeds only demo-prefixed records. The production publication scope excludes that prefix, including for related products and private image routes. Keep these fixtures out of deployment data. Store details come from the singleton settings and weekly hours. The location block shows a placeholder until a confirmed address and Place ID are present, then offers a keyless Google Maps link.
 ## Security and image handling
 
 - Administrators are provisioned at a trusted terminal. The single session guard uses bcrypt, an authenticated route group and password-change session checks. Login regenerates the session and logout invalidates it. The app rate-limits login by IP and failed account/IP pair, with a separate authenticated upload limit.

@@ -19,3 +19,36 @@
 - Passed Composer validation and production platform checks, PHP syntax and Pint checks, a clean npm install, Tailwind compilation and dependency audits. The generated CSS measured 12,976 bytes before transport compression.
 - Passed local Apache 2.4.58 and PHP 8.4.28 smoke checks for both public-directory layouts using production-only Composer dependencies and compiled CSS. Checked rewrites, CSS, admin redirection, CSRF, secure cookie attributes, noindex, and public denial of private paths.
 - Documented terminal and panel-only deployment, renewal and host compatibility criteria, and restoration. Live shared hosting, provider terms, SSL and the domain remain pending. Milestone 2 is subject to explicit approval.
+
+
+## 2026-12-03 · Milestone 2
+
+- Built the homepage, catalogue, product detail, About, Contact and Location, privacy draft, and custom 404. The preview uses a temporary red-and-white wordmark because an approved logo and homepage reference were unavailable in the supplied workspace.
+- Added a local fixture seeder with 12 sample products, four categories, variant prices and stock. Store contact, address, map and hours remain pending verified details.
+- Verified the 16 unchanged foundation tests and eight storefront tests. The browser audit covered seven page types at 320, 375, 390, 768, 1024, 1440 and 1920 pixels. It also exercised keyboard mobile navigation, search, filters, variants and pagination, checked 20 internal links and reported zero axe violations on the 14 desktop and mobile page captures.
+- Corrected hero overflow found during the first visual pass. Final browser measurements reported zero horizontal overflow and zero main/footer overlap across all 49 checks.
+
+### Preview image provenance
+
+Generated with the built-in ImageGen tool. The hero is stored in public/images/storefront-640.webp and public/images/storefront-1200.webp. The four product crops are in resources/preview/ and are imported into private storage by the local fixture seeder.
+
+**Hero prompt**
+
+> Use case: product-mockup. Website hero photograph for a Nepal bottle-shop catalogue development preview. Landscape 3:2 editorial still life. Four unbranded glass beverage bottles at different heights on a deep burgundy counter and matte wine-red seamless backdrop. Amber square-shoulder bottle, dark green wine bottle, clear pale gold bottle, shorter brown bottle. Understated cream paper labels with no legible text, warm directional window light from the upper left, natural glass reflections, rich shadows, premium minimalist retailer photography. Center/right grouping with generous breathing room, crop safe at top and bottom. No lettering, people, watermarks or actual brands.
+
+**Product prompt**
+
+> Product photography contact sheet to be cut into four independent 4:5 portraits. Overall vertical 4:5 aspect ratio. An exactly 2x2 grid with invisible equal boundaries. Each quadrant has a single full-height centered bottle from cap to base with generous margins and pale warm gray studio background. Top left: amber square whisky bottle with burnt-red label. Top right: dark glass red wine bottle with ivory label and burgundy foil. Bottom left: brown long-neck beer bottle with muted green label. Bottom right: clear sparkling water bottle with pale blue label. Each bottle is independently lit, sharp and isolated with a subtle grounding shadow; no shadows or objects cross the midlines. No recognizable brands, no writing, no frame lines. Refined e-commerce catalog sample photography.
+
+
+### Local Lighthouse results
+
+Lighthouse 13.7.0 with headless Chrome 158 on Windows, local PHP 8.4.28, MariaDB 10.11.20 and seeded preview data. One run per page and preset. Mobile used simulated 150 ms RTT, 1.6 Mbps throughput and 4× CPU slowdown. Desktop used simulated 40 ms RTT and 10 Mbps throughput.
+
+| Page | Mobile performance | Desktop performance | Accessibility | Mobile LCP | Desktop LCP | CLS | SEO |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Home | 100 | 99 | 100 | 1.56 s | 0.76 s | 0 | 66 |
+| Catalogue | 99 | 97 | 100 | 1.93 s | 0.96 s | 0 | 63 |
+| Product | 100 | 100 | 100 | 1.25 s | 0.53 s | 0 | 66 |
+
+The only scored SEO audit that failed was crawlability, which is deliberately blocked for previews. Live hosting performance, field metrics and indexable SEO remain unmeasured.

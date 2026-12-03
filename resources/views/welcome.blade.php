@@ -1,6 +1,54 @@
-@extends('layout')
+@extends('storefront')
 
 @section('content')
-    <h1 class="text-3xl font-semibold text-brand">Haleshi Mart</h1>
-    <p class="mt-3 text-muted">Local development preview</p>
+    <div class="shell">
+        <section class="hero" aria-labelledby="hero-title">
+            <div class="hero-content">
+                <h1 id="hero-title">Your local<br> bottle shop.</h1>
+                <p>Explore the Haleshi Mart catalogue, compare bottle sizes and check availability before you visit.</p>
+                @include('partials.search')
+                <a class="text-link" href="{{ route('catalogue') }}">Explore the full catalogue</a>
+            </div>
+            <div class="hero-photo">
+                <img src="{{ asset('images/storefront-640.webp') }}"
+                    srcset="{{ asset('images/storefront-640.webp') }} 640w, {{ asset('images/storefront-1200.webp') }} 1200w"
+                    sizes="(min-width: 1200px) 655px, (min-width: 800px) 54vw, 100vw"
+                    width="1200" height="800" alt="" fetchpriority="high">
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="categories-title">
+            <div class="section-heading"><h2 id="categories-title">Browse by category</h2></div>
+            @if ($categories->isEmpty())
+                <p class="empty">Categories will appear when products are published.</p>
+            @else
+                <ul class="category-grid">
+                    @foreach ($categories as $category)
+                        <li><a href="{{ route('catalogue', ['category' => $category->slug]) }}">
+                            <strong>{{ $category->name }}</strong>
+                            <span>{{ $category->products_count }} {{ Str::plural('product', $category->products_count) }}</span>
+                        </a></li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
+
+        <section class="section" aria-labelledby="featured-title">
+            <div class="section-heading">
+                <h2 id="featured-title">Featured products</h2>
+                <a class="text-link" href="{{ route('catalogue') }}">View catalogue</a>
+            </div>
+            @include('partials.products', ['items' => $products, 'emptyMessage' => 'Featured products will appear here as the catalogue is updated.'])
+        </section>
+
+        <section class="section visit-panel" aria-labelledby="visit-title">
+            <div>
+                <h2 id="visit-title">Visit Haleshi Mart</h2>
+                <p>{{ $store?->description ?: 'Find store hours and contact information before planning your visit.' }}</p>
+                @include('partials.store-details')
+                <a class="text-link" href="{{ route('contact') }}">Contact and location</a>
+            </div>
+            @include('partials.map')
+        </section>
+    </div>
 @endsection

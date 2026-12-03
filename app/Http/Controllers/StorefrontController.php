@@ -1,0 +1,111 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\StoreSetting;
+use Brick\Math\BigDecimal;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\View\View;
+
+class StorefrontController
+{
+    public function home(): View
+    {
+        return view('welcome', [
+            'categories' => Category::query()->withCount(['products' => fn ($query) => $query->published()])
+                ->has('products', '>', 0, 'and', fn ($query) => $query->published())->orderBy('name')->get(),
+            'products' => $this->cards()->where('is_featured', true)->latest('published_at')->orderBy('id')->limit(4)->get(),
+            'store' => $this->store(),
+        ]);
+    }
+
+    public function catalogue(Request $request): View
+    {
+        $input = array_filter($request->only(['q', 'category', 'min', 'max']), 'is_string');
+        $price = 'regex:/\A[0-9]{1,8}(?:\.[0-9]{1,2})?\z/';
+        $validator = Validator::make($request->only(['q', 'category', 'min', 'max']), [
+            'q' => ['nullable', 'string', 'max:100'],
+            'category' => ['nullable', 'string', 'max:160', 'regex:/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/'],
+            'min' => ['nullable', $price],
+            'max' => ['nullable', $price],
+        ]);
+        $validator->after(function ($validator) use ($input): void {
+            if ($validator->errors()->isEmpty() && filled($input['min'] ?? null) && filled($input['max'] ?? null)
+                && BigDecimal::of($input['min'])->isGreaterThan($input['max'])) {
+                $validator->errors()->add('max', 'Maximum price must be at least the minimum price.');
+            }
+        });
+        $errors = $validator->errors();
+        $filters = $errors->isEmpty() ? array_filter($validator->validated(), fn ($value) => filled($value)) : [];
+
+        $priced = function ($query) use ($filters): void {
+            $query->when(isset($filters['min']), fn ($q) => $q->where('price_npr', '>=', $filters['min']))
+                ->when(isset($filters['max']), fn ($q) => $q->where('price_npr', '<=', $filters['max']));
+        };
+        $query = $this->cards($priced)->orderBy('name')->orderBy('id');
+        if (isset($filters['category'])) {
+            $query->whereHas('category', fn ($q) => $q->where('slug', $filters['category']));
+        }
+        if (isset($filters['min']) || isset($filters['max'])) {
+            $query->whereHas('variants', $priced);
+        }
+
+        foreach (array_slice(preg_split('/\s+/u', $filters['q'] ?? '', -1, PREG_SPLIT_NO_EMPTY) ?: [], 0, 8) as $word) {
+            $like = '%'.strtr($word, ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
+            $query->where(fn ($q) => $q->whereRaw("name LIKE ? ESCAPE '!'", [$like])->orWhereRaw("brand LIKE ? ESCAPE '!'", [$like]));
+        }
+
+        return view('catalogue', [
+            'products' => $errors->isEmpty() ? $query->paginate(8)->appends($filters) : null,
+            'categories' => Category::query()->has('products', '>', 0, 'and', fn ($query) => $query->published())->orderBy('name')->get(),
+            'filters' => $input,
+            'filterErrors' => $errors,
+        ]);
+    }
+
+    public function product(Request $request, string $slug): View
+    {
+        $product = Product::query()->published()->where('slug', $slug)->with([
+            'category', 'images', 'variants' => fn ($query) => $query->orderBy('volume_ml'),
+        ])->firstOrFail();
+        $size = $request->query('size');
+        $variant = is_string($size) && ctype_digit($size)
+            ? $product->variants->firstWhere('volume_ml', (int) $size)
+            : null;
+
+        return view('product', [
+            'product' => $product,
+            'variant' => $variant ?? $product->variants->first(),
+            'related' => $this->cards()->where('category_id', $product->category_id)->whereKeyNot($product->id)
+                ->orderBy('name')->orderBy('id')->limit(4)->get(),
+        ]);
+    }
+
+    public function information(string $page): View
+    {
+        return view($page, ['store' => $this->store()]);
+    }
+
+    private function cards(?callable $priced = null): Builder
+    {
+        return Product::query()->published()->with([
+            'category',
+            'images' => fn ($query) => $query->limit(1),
+            'variants' => function ($query) use ($priced): void {
+                if ($priced !== null) {
+                    $priced($query);
+                }
+                $query->orderBy('price_npr')->orderBy('volume_ml');
+            },
+        ]);
+    }
+
+    private function store(): ?StoreSetting
+    {
+        return StoreSetting::query()->with('hours')->find(1);
+    }
+}

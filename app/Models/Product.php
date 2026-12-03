@@ -20,7 +20,8 @@ class Product extends Model
     #[Scope]
     protected function published(Builder $query): void
     {
-        $query->whereNull('archived_at')->where('published_at', '<=', now());
+        $query->whereNull('archived_at')->where('published_at', '<=', now())
+            ->when(app()->isProduction(), fn (Builder $visible) => $visible->where('slug', 'not like', 'demo-%'));
     }
 
     public function category(): BelongsTo
