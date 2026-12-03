@@ -75,3 +75,4 @@ npm audit
 - [Owner guide](docs/OWNER_GUIDE.md)
 - [Shared-hosting deployment and release builder](docs/DEPLOYMENT.md)
 - [Developer maintenance, fixture review and recovery](docs/MAINTENANCE.md)
+- [Production security review](docs/SECURITY_AUDIT.md)

@@ -87,3 +87,29 @@ Compared the exact Milestone 3 commit against Milestone 4 with the same 12 seede
 | Add product mobile | 100 → 100 | 0.90 → 0.90 s |
 
 Live-host and field measurements remain pending. Preview noindex protections stayed enabled.
+
+
+## 2026-12-03 · Milestone 5
+
+- Added the production HTTPS origin check, forced debug suppression, redacted exception logging, encrypted production sessions, inherited-account denial, separate product release approval and verified-business gates. Added canonical URLs, category pages, Open Graph metadata, gated LocalBusiness data, robots and sitemap. Preview indexing stayed disabled.
+- The verified ZIP was built from 4254192 using Composer production dependencies and compiled Tailwind assets. Verified SHA-256 and exercised both direct public and fixed public_html layouts on local Apache 2.4.58 over HTTPS with PHP 8.4.28. An HTTP host mismatch, missing CSRF, a copied development login and private-file probes were denied. The configured production account signed in and signed out successfully.
+- Backed up synthetic data from an isolated MariaDB 10.11.20 database and its private media directory. Simulated loss of the published record and photo, then imported the snapshot into a second database with a separate storage directory. Compared every restored table and all three WebP hashes. Simulated a failed release using an unavailable database, checked the generic 500 and redacted logs, then recovered the working release with the matched backup. The active preview was not used for restoration and retains 13 products. Test Whisky and its photo still match the earlier fingerprints.
+- Passed 67 PHPUnit tests with 508 assertions, including all 61 earlier tests. PHP syntax, Pint, the fixed-public entrypoint, production dependency installation and CSS compilation passed. Composer and npm returned no known vulnerability advisories. A targeted history scan found no populated application key or database password assignment and no private-key blocks.
+- Chrome passed 84 page-and-width checks over 320, 375, 390, 768, 1024, 1440 and 1920 pixels. Checked 39 internal links, zero unexpected console errors, and 16 axe audits with zero violations.
+
+### Lighthouse comparison
+
+One Lighthouse 13.7 local run per preset on Chrome 158 with the same seeded 12-product catalogue as the Milestone 4 comparison. Mobile used simulated 150 ms RTT, 1.6 Mbps throughput and 4× CPU slowdown. Desktop used simulated 40 ms RTT and 10 Mbps throughput. Accessibility was 100 and CLS and TBT were zero throughout.
+
+| Page and profile | Performance M4 → M5 | LCP M4 → M5 |
+| --- | ---: | ---: |
+| Home mobile | 100 → 100 | 1.70 → 1.64 s |
+| Home desktop | 100 → 100 | 0.67 → 0.62 s |
+| Catalogue mobile | 98 → 99 | 1.95 → 1.85 s |
+| Catalogue desktop | 96 → 97 | 1.11 → 1.02 s |
+| Product mobile | 100 → 100 | 1.37 → 1.32 s |
+| Dashboard mobile | 100 → 100 | 0.90 → 0.90 s |
+| Dashboard desktop | 100 → 100 | 0.25 → 0.24 s |
+| Add product mobile | 100 → 100 | 0.90 → 0.90 s |
+
+The selected provider, hosted resources, live certificate and field metrics are unverified. The release approval migration was tested in isolation and has not been applied to the active development database. A public launch remains subject to owner, legal, data and provider review.
