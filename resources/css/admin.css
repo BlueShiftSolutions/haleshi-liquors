@@ -102,3 +102,10 @@
 .admin-advanced .admin-field { padding:.2rem 0 .5rem; max-width:32rem; }
 .admin-field .admin-field-error { color:var(--color-brand); font-weight:650; }
 .admin-field input[aria-invalid=true] { border-color:var(--color-brand); }
+
+.admin-danger-solid { background:#a0192d; }
+.admin-danger-solid:hover { background:#75111f; }
+.product-delete-dialog { margin:auto; width:min(33rem, calc(100% - 2rem)); padding:1.25rem; border:1px solid #cdbfc1; background:white; color:var(--color-ink); }
+.product-delete-dialog::backdrop { background:#251219b8; }
+.product-delete-dialog p,.product-delete-dialog .admin-field { margin-block:.85rem; }
+[data-slide-preview] { object-fit:contain; }

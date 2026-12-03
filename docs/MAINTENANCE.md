@@ -19,16 +19,24 @@ Build with npm ci and npm run build on a development machine. Run composer lint,
 
 ## Backup
 
-Pause admin writes and package a matched snapshot of the database plus **storage/app/private/product-images** and **storage/app/private/store-brand**. With CLI access, use mysqldump or mariadb-dump for the single database with **--single-transaction --quick** and a prompted password or private options file. Avoid concurrent DDL. Without a terminal, export the same database with phpMyAdmin and download the two private directories through the panel. Record the UTC snapshot time and source revision, and compute SHA-256 hashes for the SQL export and image files or archive. Test that the resulting export can be read. Back up before every production change and after catalogue edits that would be costly to re-enter.
+Pause admin writes and package a matched snapshot of the database plus **storage/app/private/product-images**, **storage/app/private/store-brand** and **storage/app/private/side-slides** when present. With CLI access, use mysqldump or mariadb-dump for the single database with **--single-transaction --quick** and a prompted password or private options file. Avoid concurrent DDL. Without a terminal, export the same database with phpMyAdmin and download the private media directories through the panel. Record the UTC snapshot time and source revision, and compute SHA-256 hashes for the SQL export and image files or archive. Test that the resulting export can be read. Back up before every production change and after catalogue edits that would be costly to re-enter.
 
 Store encrypted copies separately from the website. An affordable option is a locally encrypted 7z archive with encrypted filenames, copied to an existing private cloud account and an encrypted external drive. Keep the decryption details separate. Retain several recent dated copies, and store the hosting configuration and APP_KEY separately in the owner's private password manager. Database exports can contain administrator password hashes. Treat those exports as sensitive material even when the catalogue content is public.
 
 ## Isolated restore and incident recovery
 
 1. Pick the matching SQL/media snapshot. Set up a new database and a different private storage directory. Verify the names before any import. Set the rehearsal app's DB credentials and LARAVEL_STORAGE_PATH only on that instance. Keep the production database unreachable from the rehearsal process.
-2. Check hashes, import the SQL, then copy both media directories. Preserve relative paths and permissions. Verify migration status, count product/category/variant/media records, decode representative product and brand files, open a current and historical URL, and check administrator access with credentials safe for the rehearsal. Clear restored sessions. For assumed key compromise, generate a new key and re-provision credentials before reopening.
+2. Check hashes, import the SQL, then copy the media directories. Preserve relative paths and permissions. Verify migration status, count product, category, variant, slide and media records, decode representative files, open a current and historical URL, and check administrator access with credentials safe for the rehearsal. Clear restored sessions. For assumed key compromise, generate a new key and re-provision credentials before reopening.
 3. For accidental loss, compare the damaged instance with the restored snapshot. Reconcile later price, stock or settings changes before switching. Move the restored database and private storage pointers together under maintenance. Prefer restoring into new destinations rather than overwriting the incident instance.
 4. For failed releases, restore the previously verified runtime and matching public files first. If schema or media changed incompatibly, restore the matched snapshot privately as above. Review the HTTPS origin, noindex, admin and media checks before traffic returns. Keep the failed release and incident state for diagnosis.
 5. Repeat this rehearsal periodically. A database-only restore cannot recover product photos. Never put dumps, exported archives or private test files in the document root.
+
+### Deletion records and file cleanup
+
+The private daily log at **storage/logs/catalogue-audit-YYYY-MM-DD.log** records the timestamp, product ID and administrator ID for completed deletions. Configure the host to keep this location writable. The log rotates with a 30-day retention.
+
+Product deletion commits before media cleanup. After a storage failure or interrupted request, compare UUID-named files against **product_images.object_key** or **side_slides.object_key** in the matching directory. Pause catalogue writes, back up the database and media, and verify each key against the database before removing an orphan.
+
+Keep the **product_urls** rows whose product IDs are null. They reserve the removed product's URLs. Schema rollback refuses to discard these reservations. Use the matched pre-upgrade snapshot if rollback requires returning to a schema without reservations, and reconcile changes made since that snapshot before switching.
 
 [MariaDB logical backup documentation](https://mariadb.com/docs/server/mariadb-quickstart-guides/mariadb-backup-guide)

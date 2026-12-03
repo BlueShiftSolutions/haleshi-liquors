@@ -42,3 +42,9 @@ Keep the candidate access-restricted while verifying.
 - Keep the prior approved release and a matching private database/media snapshot. If application files alone fail and schema is compatible, restore the approved release's matching runtime and public assets together, with its own file configuration. When a migration or data update is incompatible, keep writes paused, restore the previous database and media into fresh isolated destinations, verify them, then switch configuration back. Preserve the failed instance until you can reconcile later writes. Avoid rolling back to an earlier build that lacks the current fixture and administrator guards while publicly reachable.
 
 See [developer maintenance](MAINTENANCE.md) for backup, restore and release data review.
+
+## Milestone 5A rollout
+
+Back up the database and private media together before migrating. Run the new migration before exposing the admin routes or editor. Include **public/js/side-slides.js** and the compiled CSS when replacing a fixed document root. Permanent deletion and side slideshow administration are available after migration.
+
+Keep **SITE_SIDE_SLIDESHOWS=false** in the private environment and verify that the homepage omits slideshow panels. Public slideshow photos are also gated. Once applicable alcohol advertising rules, hosting terms and owner approval are verified, the operator can change that setting and rebuild the config cache if used. The owner can then enable each panel independently. Check the homepage with both eligible and unpublished products before the controlled rollout.

@@ -113,3 +113,12 @@ One Lighthouse 13.7 local run per preset on Chrome 158 with the same seeded 12-p
 | Add product mobile | 100 → 100 | 0.90 → 0.90 s |
 
 The selected provider, hosted resources, live certificate and field metrics are unverified. The release approval migration was tested in isolation and has not been applied to the active development database. A public launch remains subject to owner, legal, data and provider review.
+
+## 2026-12-03 · Milestone 5A
+
+- Added separately managed left and right homepage photo slideshows. The public switch defaults off pending advertising and hosting-policy review. An isolated Chrome rehearsal enabled the panels with preview photography. At 390, 1024, 1280 and 1440px, the page requested zero slide photos. At 1536, 1920 and 2560px, it requested two initially, with both panels aligned to the hero and its original 1200px width preserved. All seven viewports had zero horizontal overflow.
+- Verified independent five-second rotation, focus pause, explicit pause, reduced motion, product links, product search and local photo previews. Chrome logged zero console errors. Axe reported zero violations for each of the homepage, slideshow admin and deletion dialog at 390px and 1920px.
+- Added administrator-only permanent deletion with exact confirmation, transaction rollback, post-commit cleanup, audit logging and permanent slug reservations. In the isolated rehearsal, cancel preserved the product, a request without a CSRF token returned 419 and exact confirmation deleted the product and returned 404 at its former URL. Development data and photographs were excluded from the rehearsal.
+- PHP 8.4.28 and MariaDB 10.11.20 passed all 67 earlier tests plus five new tests, 72 total and 603 assertions. The Tailwind production build passed.
+- Lighthouse 13.7.0 locally scored 100 performance and 100 accessibility with CLS 0 across all five runs. Homepage LCP was 1.746s mobile and 0.597s desktop against 1.639s and 0.621s in Milestone 5. With both panels visible at 1920px, LCP was 0.698s. The mobile product editor measured 0.902s against 0.903s, and the new slideshow admin measured 1.532s. These are local single runs per profile.
+- Updated owner, deployment and recovery instructions. The updated shared-hosting package includes the migration and compiled frontend assets. Live-host and advertising-policy verification remain pending.

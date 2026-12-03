@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\SideSlide;
 use App\Models\StoreSetting;
 use App\Services\SitePublication;
 use Brick\Math\BigDecimal;
@@ -23,6 +24,9 @@ class StorefrontController
                 ->has('products', '>', 0, 'and', fn ($query) => $query->published())->ordered()->get(),
             'products' => $this->cards()->where('is_featured', true)->latest('published_at')->orderBy('id')->limit(4)->get(),
             'store' => $this->store(),
+            'sideSlides' => config('site.side_slideshows')
+                ? SideSlide::query()->eligible()->with('product:id,name,slug')->orderBy('position')->orderBy('id')->get()->groupBy('side')
+                : null,
         ]);
     }
 

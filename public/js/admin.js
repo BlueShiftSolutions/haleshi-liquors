@@ -73,3 +73,53 @@ for (const source of document.querySelectorAll("[data-slug-source]")) {
     }
   });
 }
+
+for (const form of document.querySelectorAll("[data-slide-form]")) {
+  const search = form.querySelector("[data-slide-search]");
+  const select = form.querySelector("select");
+  search.addEventListener("input", () => {
+    const term = search.value.trim().toLocaleLowerCase();
+    for (const option of select.options) {
+      option.hidden = Boolean(option.value && !option.selected && !option.text.toLocaleLowerCase().includes(term));
+    }
+  });
+  const input = form.querySelector("[data-slide-file]");
+  const preview = form.querySelector("[data-slide-preview]");
+  let objectUrl;
+  input.addEventListener("change", () => {
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    const file = input.files[0];
+    preview.hidden = !file || !["image/jpeg", "image/png", "image/webp"].includes(file.type);
+    if (preview.hidden) {
+      preview.removeAttribute("src");
+    } else {
+      objectUrl = URL.createObjectURL(file);
+      preview.src = objectUrl;
+    }
+  });
+}
+
+const deletion = document.querySelector("[data-product-delete]");
+if (deletion) {
+  const form = deletion.querySelector("[data-delete-form]");
+  const input = form.elements.confirmation_name;
+  const submit = form.querySelector("[data-confirm-delete]");
+  let sending = false;
+  document.querySelector("[data-open-product-delete]").addEventListener("click", () => {
+    form.reset();
+    submit.disabled = true;
+    deletion.showModal();
+  });
+  deletion.querySelector("[data-cancel-delete]").addEventListener("click", () => deletion.close());
+  deletion.addEventListener("cancel", (event) => { if (sending) event.preventDefault(); });
+  input.addEventListener("input", () => { submit.disabled = sending || input.value !== form.dataset.productName; });
+  form.addEventListener("submit", (event) => {
+    if (sending || input.value !== form.dataset.productName) {
+      event.preventDefault();
+      return;
+    }
+    sending = true;
+    submit.disabled = true;
+    deletion.querySelector("[data-cancel-delete]").disabled = true;
+  });
+}

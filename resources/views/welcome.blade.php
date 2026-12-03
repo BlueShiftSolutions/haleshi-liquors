@@ -3,6 +3,7 @@
 @section('content')
     <div class="shell">
         <section @class(['hero', 'hero-text-only' => app()->isProduction() && ! $store?->hero_key]) aria-labelledby="hero-title">
+            @include('partials.side-slides')
             <div class="hero-content">
                 <h1 id="hero-title">Your local<br> bottle shop.</h1>
                 <p>Explore the {{ $store?->business_name ?: 'Haleshi Mart' }} catalogue, compare bottle sizes and check availability before you visit.</p>

@@ -81,6 +81,13 @@ return [
             'replace_placeholders' => true,
         ],
 
+        'catalogue_audit' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/catalogue-audit.log'),
+            'level' => 'notice',
+            'days' => 30,
+        ],
+
         'slack' => [
             'driver' => 'slack',
             'url' => env('LOG_SLACK_WEBHOOK_URL'),

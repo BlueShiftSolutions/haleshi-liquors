@@ -32,6 +32,18 @@ Use **Store settings → Opening hours** to add a day and opening and closing ti
 - **Archive product** removes it from the storefront and keeps the record and photos. To recover it, filter Products by **Archived** and select **Restore as draft**.
 - Historical URLs redirect only while the product is publicly available. Editing a product name keeps its current URL.
 
+## Manage homepage side slideshows
+
+Open **Side Slideshows** and choose **Left slideshow** or **Right slideshow**. Search by product name or brand, select a product, and choose a portrait JPEG, PNG or WebP. Check the preview before saving. Use a tall photo with room around the subject for the 2:5 crop.
+
+Use **Move up** and **Move down** to set the order on each side. Open **Edit slide** to replace a photo, change its product, or temporarily disable the slide. The whole-panel switch controls that side separately. You can use the same product on both sides and assign different photos.
+
+Only eligible published products appear, and only on sufficiently wide homepage screens. The public feature stays off until the advertising and hosting-policy review is approved. You can prepare slides while it is off.
+
+## Permanently delete a product
+
+Open the product editor and select **Delete product** in **Permanent deletion**. Check the displayed product name, type it exactly, and select **Delete permanently**. **Cancel** closes the confirmation and keeps the product. Deletion also removes bottle sizes, prices, stock records, photos and slideshow assignments. Archive a product when you want the option to restore it.
+
 ## Change your password
 
 Open **Password** in the administration menu. Enter your current password and a unique new password of at least 14 characters, then confirm it. Other signed-in sessions are invalidated. If you cannot sign in, ask the trusted operator to reset your account in the terminal.

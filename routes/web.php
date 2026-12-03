@@ -2,13 +2,16 @@
 
 use App\Http\Controllers\Admin\CategoriesController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DeleteProductController;
 use App\Http\Controllers\Admin\ImagesController;
 use App\Http\Controllers\Admin\PasswordController;
 use App\Http\Controllers\Admin\ProductsController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\SideSlidesController;
 use App\Http\Controllers\AdminSessionController;
 use App\Http\Controllers\IndexingController;
 use App\Http\Controllers\ProductImageController;
+use App\Http\Controllers\SideSlideMediaController;
 use App\Http\Controllers\StorefrontController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,6 +27,8 @@ Route::get('/sitemap.xml', [IndexingController::class, 'sitemap'])->name('sitema
 Route::get('/media/{key}', [ProductImageController::class, 'show'])->whereUuid('key')->name('product-images.show');
 Route::get('/store-media/{slot}/{key}', [SettingsController::class, 'image'])
     ->whereIn('slot', ['logo', 'hero'])->whereUuid('key')->name('store-media.show');
+
+Route::get('/side-media/{key}', SideSlideMediaController::class)->whereUuid('key')->name('side-media.show');
 
 Route::prefix('admin')->group(function (): void {
     Route::middleware('guest')->group(function (): void {
@@ -44,6 +49,14 @@ Route::prefix('admin')->group(function (): void {
             ->whereNumber('image')->middleware('throttle:admin-upload')->name('product-images.replace');
         Route::post('/products/{product}/images/{image}/move', [ImagesController::class, 'move'])->whereNumber('image')->name('product-images.move');
         Route::delete('/products/{product}/images/{image}', [ImagesController::class, 'destroy'])->whereNumber('image')->name('product-images.destroy');
+        Route::delete('/products/{product}', DeleteProductController::class)->name('products.destroy');
+        Route::get('/side-slides', [SideSlidesController::class, 'index'])->name('slides.index');
+        Route::put('/side-slides/panel/{side}', [SideSlidesController::class, 'toggle'])->whereIn('side', ['left', 'right'])->name('slides.toggle');
+        Route::post('/side-slides/panel/{side}', [SideSlidesController::class, 'store'])->whereIn('side', ['left', 'right'])->middleware('throttle:admin-upload')->name('slides.store');
+        Route::get('/side-slides/{slide}/photo', [SideSlidesController::class, 'preview'])->name('slides.preview');
+        Route::put('/side-slides/{slide}', [SideSlidesController::class, 'update'])->middleware('throttle:admin-upload')->name('slides.update');
+        Route::post('/side-slides/{slide}/move', [SideSlidesController::class, 'move'])->name('slides.move');
+        Route::delete('/side-slides/{slide}', [SideSlidesController::class, 'destroy'])->name('slides.destroy');
         Route::resource('categories', CategoriesController::class)->except('show');
         Route::post('/categories/{category}/move', [CategoriesController::class, 'move'])->name('categories.move');
         Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');

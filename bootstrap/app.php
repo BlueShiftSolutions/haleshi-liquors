@@ -14,7 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append([SecurityHeaders::class, ProductionOrigin::class]);
-        $middleware->trimStrings(except: ['variants.*.price_npr']);
+        $middleware->trimStrings(except: ['variants.*.price_npr', 'confirmation_name']);
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('admin.home'));
     })

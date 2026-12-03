@@ -30,6 +30,9 @@ class SecurityHeaders
 
         if ($request->is('admin', 'admin/*')) {
             $headers->set('Cache-Control', 'no-store, private');
+            if ($request->routeIs('admin.slides.index')) {
+                $headers->set('Content-Security-Policy', $headers->get('Content-Security-Policy')."; img-src 'self' blob:");
+            }
         }
 
         return $response;

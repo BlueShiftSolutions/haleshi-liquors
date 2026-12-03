@@ -75,6 +75,7 @@
 
     @if ($product->exists)
         @include('admin.products.images')
+        @include('admin.products.delete')
         <section class="admin-panel">
             <div class="admin-panel-header"><h2>Publication</h2></div>
             <div class="admin-panel-footer admin-actions">
