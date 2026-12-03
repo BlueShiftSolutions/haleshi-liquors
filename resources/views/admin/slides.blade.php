@@ -4,9 +4,13 @@
 @section('intro', 'Manage the portrait photos beside the desktop homepage hero.')
 
 @section('admin-content')
-    @unless (config('site.side_slideshows'))
+    @if (app()->environment('local') && config('site.side_slideshows'))
+        <p class="admin-alert">Local preview is available. Enable each panel here and open the homepage at 1536 pixels or wider.</p>
+    @elseif (app()->environment('local'))
+        <p class="admin-alert">To preview the panels locally, set SITE_SIDE_SLIDESHOWS=true in the local environment.</p>
+    @elseif (!config('site.side_slideshows'))
         <p class="admin-alert">Public slideshows are off pending advertising and hosting-policy review. You can prepare both panels here.</p>
-    @endunless
+    @endif
 
     @foreach (['left', 'right'] as $side)
         <section id="{{ $side }}" class="admin-panel">

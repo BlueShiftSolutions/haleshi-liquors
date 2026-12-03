@@ -38,7 +38,7 @@ Open **Side Slideshows** and choose **Left slideshow** or **Right slideshow**. S
 
 Use **Move up** and **Move down** to set the order on each side. Open **Edit slide** to replace a photo, change its product, or temporarily disable the slide. The whole-panel switch controls that side separately. You can use the same product on both sides and assign different photos.
 
-Only eligible published products appear, and only on sufficiently wide homepage screens. The public feature stays off until the advertising and hosting-policy review is approved. You can prepare slides while it is off.
+Only eligible published products appear. For a local preview, enable a panel and open the homepage at 1536 pixels or wider. The public production feature stays off until the advertising and hosting-policy review is approved. You can prepare slides while it is off.
 
 ## Permanently delete a product
 
