@@ -5,7 +5,7 @@
 
 @section('content')
     <div class="shell page-section">
-        <h1>Product catalogue</h1>
+        <h1 class="catalogue-title">Product catalogue</h1>
         <p class="page-intro">Browse bottles by category, brand and price.</p>
 
         <form role="search" method="get" action="{{ route('catalogue') }}" class="filters">
@@ -28,14 +28,18 @@
                 </label>
                 <label>Min. price (NPR)<input name="min" inputmode="decimal" maxlength="11" value="{{ $filters['min'] ?? '' }}" placeholder="0"></label>
                 <label>Max. price (NPR)<input name="max" inputmode="decimal" maxlength="11" value="{{ $filters['max'] ?? '' }}" placeholder="Any"></label>
-                <button class="button" type="submit">Apply filters</button>
+                <div class="filter-actions">
+                    <button class="button" type="submit">Apply filters</button>
+                    @if ($filters || $filterErrors->any())
+                        <a class="text-link" href="{{ route('catalogue') }}">Clear filters</a>
+                    @endif
+                </div>
             </div>
         </form>
 
         @if ($products)
             <div class="section-heading results-heading">
                 <h2>{{ $products->total() }} {{ Str::plural('product', $products->total()) }}</h2>
-                @if ($filters)<a class="text-link" href="{{ route('catalogue') }}">Clear filters</a>@endif
             </div>
             @include('partials.products', ['items' => $products, 'prioritizeFirst' => true, 'emptyMessage' => 'No products match your filters. Try another search or clear your filters.'])
             @if ($products->hasPages())

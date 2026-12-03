@@ -1,0 +1,51 @@
+document.addEventListener("submit", (event) => {
+  const message = event.target.dataset.confirm;
+  if (message && !window.confirm(message)) {
+    event.preventDefault();
+  }
+});
+
+document.addEventListener("change", (event) => {
+  const field = event.target;
+  if (field.checked && field.dataset.confirmChange && !window.confirm(field.dataset.confirmChange)) {
+    field.checked = false;
+  }
+});
+
+for (const section of document.querySelectorAll("[data-repeat]")) {
+  const rows = section.querySelector("[data-rows]");
+  const template = section.querySelector("template");
+  const add = section.querySelector("[data-add]");
+  add.addEventListener("click", () => {
+    const row = template.content.cloneNode(true);
+    const firstField = row.querySelector("input, select");
+    const index = Number(rows.dataset.next);
+    for (const field of row.querySelectorAll("[name]")) {
+      field.name = field.name.replace("__INDEX__", index);
+    }
+    rows.dataset.next = String(index + 1);
+    rows.append(row);
+    firstField.focus();
+  });
+
+  rows.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-remove]");
+    if (button && window.confirm(button.dataset.remove)) {
+      button.closest("[data-row]").remove();
+      add.focus();
+    }
+  });
+}
+
+for (const source of document.querySelectorAll("[data-slug-source]")) {
+  const slug = source.form.querySelector("[data-slug-target]");
+  let custom = Boolean(slug.value);
+  slug.addEventListener("input", () => {
+    custom = Boolean(slug.value);
+  });
+  source.addEventListener("input", () => {
+    if (!custom) {
+      slug.value = source.value.normalize("NFKD").toLowerCase().replace(/\p{Mark}/gu, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    }
+  });
+}

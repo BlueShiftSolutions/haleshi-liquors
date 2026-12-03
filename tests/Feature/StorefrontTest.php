@@ -84,7 +84,7 @@ class StorefrontTest extends TestCase
 
         $first->assertOk()->assertSee('Wine 01')->assertSee('Wine 08')->assertDontSee('Wine 09')
             ->assertSee('q=Wine&amp;category=wine&amp;min=100&amp;page=2', false);
-        $this->assertSame(6, $selects);
+        $this->assertSame(7, $selects);
         $this->get('/catalogue?q=Wine&category=wine&min=100&page=2')
             ->assertSee('Wine 09')->assertSee('Wine 10')->assertDontSee('Wine 01');
     }

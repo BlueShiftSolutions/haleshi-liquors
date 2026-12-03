@@ -21,7 +21,7 @@ class ProductImageUpload
         return "product-images/{$key}.webp";
     }
 
-    public function store(Product $product, UploadedFile $file, string $alt): ProductImage
+    public function store(Product $product, UploadedFile $file, string $alt, ?int $replace = null): ProductImage
     {
         [$bytes, $width, $height] = $this->encode($file);
         $key = (string) Str::uuid();
@@ -29,37 +29,53 @@ class ProductImageUpload
         $disk = Storage::disk('local');
 
         try {
-            return DB::transaction(function () use ($product, $disk, $path, $key, $alt, $width, $height, $bytes): ProductImage {
+            [$image, $previous] = DB::transaction(function () use ($product, $disk, $path, $key, $alt, $width, $height, $bytes, $replace): array {
                 $locked = Product::query()->lockForUpdate()->findOrFail($product->getKey());
                 $images = $locked->images()->reorder();
-
-                if ((clone $images)->count() >= 12) {
+                $record = $replace !== null ? (clone $images)->findOrFail($replace) : null;
+                if ($record === null && (clone $images)->count() >= 12) {
                     throw ValidationException::withMessages(['image' => 'A product can hold up to 12 images.']);
                 }
 
                 $lastPosition = $images->max('sort_order');
+                $previous = $record?->object_key;
                 $disk->put($path, $bytes);
-
-                return $locked->images()->create([
+                $values = [
                     'object_key' => $key,
                     'alt_text' => $alt,
                     'width' => $width,
                     'height' => $height,
-                    'sort_order' => $lastPosition === null ? 0 : $lastPosition + 1,
-                ]);
+                ];
+                if ($record) {
+                    $record->update($values);
+                } else {
+                    $record = $locked->images()->create($values + ['sort_order' => $lastPosition === null ? 0 : $lastPosition + 1]);
+                }
+                $locked->touch();
+
+                return [$record, $previous];
             });
         } catch (Throwable $exception) {
-            try {
-                $disk->delete($path);
-            } catch (Throwable $cleanupFailure) {
-                report($cleanupFailure);
-            }
-
+            $this->discard($path);
             throw $exception;
+        }
+        if ($previous !== null) {
+            $this->discard(self::path($previous));
+        }
+
+        return $image;
+    }
+
+    public function discard(string $path): void
+    {
+        try {
+            Storage::disk('local')->delete($path);
+        } catch (Throwable $exception) {
+            report($exception);
         }
     }
 
-    private function encode(UploadedFile $file): array
+    public function encode(UploadedFile $file): array
     {
         $input = $file->get();
         $size = @getimagesizefromstring($input);

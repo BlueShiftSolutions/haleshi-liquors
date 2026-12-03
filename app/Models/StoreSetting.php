@@ -11,7 +11,7 @@ class StoreSetting extends Model
 
     protected $attributes = ['id' => 1];
 
-    protected $fillable = ['description', 'address', 'phone', 'email', 'maps_place_id'];
+    protected $fillable = ['description', 'address', 'phone', 'email', 'maps_place_id', 'business_name', 'facebook_url', 'instagram_url', 'tiktok_url'];
 
     public function hours(): HasMany
     {

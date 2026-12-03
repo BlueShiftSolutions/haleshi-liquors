@@ -4,9 +4,14 @@
     <a class="skip-link" href="#main-content">Skip to content</a>
     <header class="site-header">
         <div class="shell header-row">
-            <a class="brand" href="{{ route('home') }}" aria-label="Haleshi Mart home">
-                <span class="bottle-mark" aria-hidden="true"></span>
-                <span>HALESHI<br>MART</span>
+            @php($business = $store?->business_name ?: 'Haleshi Mart')
+            <a @class(['brand', 'brand-custom' => $store?->logo_key]) href="{{ route('home') }}" aria-label="{{ $business }} home">
+                @if ($store?->logo_key)
+                    <img src="{{ route('store-media.show', ['logo', $store->logo_key]) }}" width="120" height="45" alt="">
+                @else
+                    <span class="bottle-mark" aria-hidden="true"></span>
+                    @if ($store?->business_name)<span>{{ $business }}</span>@else<span>HALESHI<br>MART</span>@endif
+                @endif
             </a>
             <nav class="desktop-nav" aria-label="Main navigation">
                 @include('partials.navigation')
@@ -26,7 +31,7 @@
     <footer class="site-footer">
         <div class="shell footer-row">
             <div>
-                <a href="{{ route('home') }}" class="footer-name">Haleshi Mart</a>
+                <a href="{{ route('home') }}" class="footer-name">{{ $business }}</a>
                 <p>Bottle shop catalogue</p>
             </div>
             <nav aria-label="Footer navigation">
@@ -35,6 +40,13 @@
                 <a href="{{ route('contact') }}">Contact</a>
                 <a href="{{ route('privacy') }}">Privacy</a>
             </nav>
+            @if ($store?->facebook_url || $store?->instagram_url || $store?->tiktok_url)
+                <nav aria-label="Social media">
+                    @foreach (['facebook_url' => 'Facebook', 'instagram_url' => 'Instagram', 'tiktok_url' => 'TikTok'] as $field => $name)
+                        @if ($store->{$field})<a href="{{ $store->{$field} }}" rel="noopener noreferrer">{{ $name }}</a>@endif
+                    @endforeach
+                </nav>
+            @endif
         </div>
     </footer>
 @endsection

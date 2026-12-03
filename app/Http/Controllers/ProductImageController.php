@@ -6,13 +6,14 @@ use App\Models\Product;
 use App\Models\ProductImage;
 use App\Services\ProductImageUpload;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProductImageController
 {
-    public function store(Request $request, Product $product, ProductImageUpload $upload): JsonResponse
+    public function store(Request $request, Product $product, ProductImageUpload $upload): JsonResponse|RedirectResponse
     {
         $data = $request->validate([
             'image' => ['required', 'file', 'max:5120', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp'],
@@ -20,6 +21,10 @@ class ProductImageController
         ]);
 
         $image = $upload->store($product, $data['image'], $data['alt_text']);
+
+        if (! $request->expectsJson()) {
+            return redirect(route('admin.products.edit', $product).'#images')->with('status', 'Product image added.');
+        }
 
         return response()->json($image->only(['object_key', 'alt_text', 'width', 'height', 'sort_order']), 201);
     }

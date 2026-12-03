@@ -5,15 +5,19 @@
         <section class="hero" aria-labelledby="hero-title">
             <div class="hero-content">
                 <h1 id="hero-title">Your local<br> bottle shop.</h1>
-                <p>Explore the Haleshi Mart catalogue, compare bottle sizes and check availability before you visit.</p>
+                <p>Explore the {{ $store?->business_name ?: 'Haleshi Mart' }} catalogue, compare bottle sizes and check availability before you visit.</p>
                 @include('partials.search')
                 <a class="text-link" href="{{ route('catalogue') }}">Explore the full catalogue</a>
             </div>
             <div class="hero-photo">
+                @if ($store?->hero_key)
+                    <img src="{{ route('store-media.show', ['hero', $store->hero_key]) }}" width="1200" height="800" alt="" fetchpriority="high">
+                @else
                 <img src="{{ asset('images/storefront-640.webp') }}"
                     srcset="{{ asset('images/storefront-640.webp') }} 640w, {{ asset('images/storefront-1200.webp') }} 1200w"
                     sizes="(min-width: 1200px) 655px, (min-width: 800px) 54vw, 100vw"
                     width="1200" height="800" alt="" fetchpriority="high">
+                @endif
             </div>
         </section>
 
@@ -43,7 +47,7 @@
 
         <section class="section visit-panel" aria-labelledby="visit-title">
             <div>
-                <h2 id="visit-title">Visit Haleshi Mart</h2>
+                <h2 id="visit-title">Visit {{ $store?->business_name ?: 'Haleshi Mart' }}</h2>
                 <p>{{ $store?->description ?: 'Find store hours and contact information before planning your visit.' }}</p>
                 @include('partials.store-details')
                 <a class="text-link" href="{{ route('contact') }}">Contact and location</a>

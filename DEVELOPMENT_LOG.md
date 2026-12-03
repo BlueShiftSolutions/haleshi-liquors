@@ -52,3 +52,12 @@ Lighthouse 13.7.0 with headless Chrome 158 on Windows, local PHP 8.4.28, MariaDB
 | Product | 100 | 100 | 100 | 1.25 s | 0.53 s | 0 | 66 |
 
 The only scored SEO audit that failed was crawlability, which is deliberately blocked for previews. Live hosting performance, field metrics and indexable SEO remain unmeasured.
+
+
+## 2026-12-03 · Milestone 3
+
+- Added a responsive administrator dashboard and management pages for products, bottle variants, publication, private images, categories, store settings and password changes. Added category order and optional business branding through an additive migration. Preserved the Windows preview launcher.
+- Preserved the existing security checks and verified 34 PHPUnit tests with 309 assertions on MariaDB 10.11.20. This includes the 24 existing tests, with the catalogue query budget adjusted from six to seven to include shared branding, and ten administration tests.
+- Captured 18 Chrome screenshots at 1440 and 390 pixels. Checked eight authenticated views at 320, 390 and 1440 pixels with zero horizontal overflow or page errors. Axe showed zero violations for the 16 audited desktop and mobile admin views.
+- On a phone-width Chrome viewport, created a category and product variant, uploaded a preview image, published the product, cancelled and confirmed archival, restored it as a draft, saved store hours, and verified that a password change invalidated a separate browser session.
+- Applied the additive migration to the local preview after a database export. The preview retained its 12 sample products and zero administrator rows. Browser exercises used an isolated review database and a temporary administrator.

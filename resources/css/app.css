@@ -1,5 +1,6 @@
 @import "tailwindcss" source(none);
 @import "./storefront.css";
+@import "./admin.css";
 @source "../views";
 @source "../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views";
 

@@ -17,7 +17,7 @@ class StorefrontController
     {
         return view('welcome', [
             'categories' => Category::query()->withCount(['products' => fn ($query) => $query->published()])
-                ->has('products', '>', 0, 'and', fn ($query) => $query->published())->orderBy('name')->get(),
+                ->has('products', '>', 0, 'and', fn ($query) => $query->published())->ordered()->get(),
             'products' => $this->cards()->where('is_featured', true)->latest('published_at')->orderBy('id')->limit(4)->get(),
             'store' => $this->store(),
         ]);
@@ -61,7 +61,7 @@ class StorefrontController
 
         return view('catalogue', [
             'products' => $errors->isEmpty() ? $query->paginate(8)->appends($filters) : null,
-            'categories' => Category::query()->has('products', '>', 0, 'and', fn ($query) => $query->published())->orderBy('name')->get(),
+            'categories' => Category::query()->has('products', '>', 0, 'and', fn ($query) => $query->published())->ordered()->get(),
             'filters' => $input,
             'filterErrors' => $errors,
         ]);

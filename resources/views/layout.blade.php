@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Haleshi Mart | Bottle shop catalogue')</title>
+    <title>@hasSection('title')@yield('title')@else{{ $store?->business_name ?? 'Haleshi Mart' }} | Bottle shop catalogue @endif</title>
     <meta name="description" content="@yield('description', 'Browse the Haleshi Mart bottle shop catalogue, compare bottle sizes and check store information.')">
     @unless (app()->isProduction() && config('site.indexable') && ! request()->is('admin', 'admin/*'))
         <meta name="robots" content="noindex, nofollow">

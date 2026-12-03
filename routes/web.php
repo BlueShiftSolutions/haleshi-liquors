@@ -1,5 +1,11 @@
 <?php
 
+use App\Http\Controllers\Admin\CategoriesController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ImagesController;
+use App\Http\Controllers\Admin\PasswordController;
+use App\Http\Controllers\Admin\ProductsController;
+use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\AdminSessionController;
 use App\Http\Controllers\ProductImageController;
 use App\Http\Controllers\StorefrontController;
@@ -17,6 +23,8 @@ Route::get('/robots.txt', function () {
     return response("User-agent: *\nDisallow: ".($indexable ? '/admin/' : '/')."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
 });
 Route::get('/media/{key}', [ProductImageController::class, 'show'])->whereUuid('key')->name('product-images.show');
+Route::get('/store-media/{slot}/{key}', [SettingsController::class, 'image'])
+    ->whereIn('slot', ['logo', 'hero'])->whereUuid('key')->name('store-media.show');
 
 Route::prefix('admin')->group(function (): void {
     Route::middleware('guest')->group(function (): void {
@@ -25,9 +33,22 @@ Route::prefix('admin')->group(function (): void {
     });
 
     Route::middleware(['auth', 'auth.session'])->name('admin.')->group(function (): void {
-        Route::view('/', 'admin.home')->name('home');
+        Route::get('/', DashboardController::class)->name('home');
         Route::post('/logout', [AdminSessionController::class, 'destroy'])->name('logout');
+        Route::resource('products', ProductsController::class)->except(['show', 'destroy']);
+        Route::post('/products/{product}/status', [ProductsController::class, 'status'])->name('products.status');
+        Route::get('/products/{product}/images/{image}', [ImagesController::class, 'preview'])->whereNumber('image')->name('product-images.preview');
         Route::post('/products/{product}/images', [ProductImageController::class, 'store'])
             ->whereNumber('product')->middleware('throttle:admin-upload')->name('product-images.store');
+        Route::put('/products/{product}/images/{image}', [ImagesController::class, 'replace'])
+            ->whereNumber('image')->middleware('throttle:admin-upload')->name('product-images.replace');
+        Route::post('/products/{product}/images/{image}/move', [ImagesController::class, 'move'])->whereNumber('image')->name('product-images.move');
+        Route::delete('/products/{product}/images/{image}', [ImagesController::class, 'destroy'])->whereNumber('image')->name('product-images.destroy');
+        Route::resource('categories', CategoriesController::class)->except('show');
+        Route::post('/categories/{category}/move', [CategoriesController::class, 'move'])->name('categories.move');
+        Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
+        Route::put('/settings', [SettingsController::class, 'update'])->middleware('throttle:admin-upload')->name('settings.update');
+        Route::view('/password', 'admin.password')->name('password.edit');
+        Route::put('/password', [PasswordController::class, 'update'])->middleware('throttle:admin-login')->name('password.update');
     });
 });
