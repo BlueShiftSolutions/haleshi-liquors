@@ -2,6 +2,30 @@ document.addEventListener("submit", (event) => {
   const message = event.target.dataset.confirm;
   if (message && !window.confirm(message)) {
     event.preventDefault();
+    return;
+  }
+
+  const form = event.target;
+  if (form.hasAttribute("data-single-submit")) {
+    if (form.dataset.saving) {
+      event.preventDefault();
+      return;
+    }
+    form.dataset.saving = "true";
+    const button = form.querySelector(".admin-panel-footer button");
+    if (button) {
+      button.disabled = true;
+    }
+  }
+});
+
+window.addEventListener("pageshow", () => {
+  for (const form of document.querySelectorAll("[data-single-submit][data-saving]")) {
+    delete form.dataset.saving;
+    const button = form.querySelector(".admin-panel-footer button");
+    if (button) {
+      button.disabled = false;
+    }
   }
 });
 

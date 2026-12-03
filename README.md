@@ -1,6 +1,6 @@
 # Haleshi Mart
 
-English-language storefront and in-store catalogue for a bottle shop in Nepal. Milestone 3 adds an administrator dashboard to the public catalogue and Laravel shared-hosting foundation. The previous implementation is preserved on `archive/milestone-1-nextjs`.
+English-language storefront and in-store catalogue for a bottle shop in Nepal. Milestone 4 integrates product entry, URL history and image handling across the administrator dashboard and public catalogue. The previous implementation is preserved on `archive/milestone-1-nextjs`.
 
 ## Windows preview on this workstation
 
@@ -38,9 +38,19 @@ php artisan admin:provision "owner@example.com"
 
 The command prompts for a password and confirmation in the terminal. Use at least 14 characters and at most 72 bytes. Open [administrator sign-in](http://127.0.0.1:8000/admin/login). Password changes in the dashboard require the current password and invalidate other existing sign-ins. A trusted operator can reset an account with `php artisan admin:provision "owner@example.com" --reset-password`.
 
-Create a category, add a product as a draft, and enter each bottle size, price and stock flag. Save the draft before adding photos. Choose Publish product to list it on the storefront. Restoring an archived product returns it to drafts. Change an established product slug only if you can update any links to its previous URL.
+Create a category, then add a product as a draft. The form starts with one bottle size and supports additional sizes with separate prices and stock. Prices accept plain decimal input and valid grouping, such as 1200.00, 1,200.00 and 1,20,000.00. The first optional photo can be included when creating the draft. Re-select it if validation returns the form.
+
+The product name generates a URL automatically. Change the URL only through Advanced URL settings. Editing the name keeps the saved URL. Old published URLs redirect to the current one while the product is published. Choose Publish product to list the draft. Restoring an archived product returns it to drafts.
 
 The dashboard counts in-stock and out-of-stock products among non-archived items. A product is in stock when at least one variant is in stock. In Store settings, leave unconfirmed contact details and map information blank. Enter a verified address and Google Maps Place ID to show directions.
+
+## Development fixture review before launch
+
+1. Back up the source database and private product and brand image directories together. Record the release commit and verify the backup in a private test environment.
+2. Ask the owner to review a list of products with IDs, names, slugs, categories and image previews. The local sample seeder uses demo-prefixed URLs, which can help identify candidates. A name, slug prefix, placeholder image or date is never sufficient authorization to delete a record. The manually created **Test Whisky** and its ring photo remain in the local preview and require explicit owner approval for any removal.
+3. Prefer a clean database for the launch candidate. Run migrations, provision the intended administrator and import only owner-approved genuine records and their corresponding images. Preserve each approved record's ID, or verify and remap its category, variant, image and historical URL references together. Do not run the local preview seeder on that database.
+4. If transitioning an existing mixed database, use the admin archive action only for individually owner-approved fixtures. Archival temporarily removes them from the storefront and can be undone by restoring them as drafts. Retain the underlying rows and files unless the owner separately approves deletion. Check the homepage, search, current and historical product URLs and image endpoints for unintended fixture exposure before any launch.
+5. After an interrupted storage operation, compare private object keys against all product-image and store-brand references in a restored or read-only copy first. Review unmatched keys with the owner and verify the retained backups before removing any confirmed orphan.
 
 ## Checks
 

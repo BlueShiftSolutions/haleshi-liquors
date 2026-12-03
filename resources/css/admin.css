@@ -96,3 +96,9 @@
   .admin-table td .admin-badge { justify-self:start; }
   .admin-image-row { grid-template-columns:1fr; padding-inline:.75rem; }
 }
+
+.admin-advanced { border:1px solid var(--admin-line); padding:.55rem .75rem; background:#fcf9f8; }
+.admin-advanced summary { display:list-item; min-height:2.75rem; padding-block:.6rem; cursor:pointer; color:var(--color-brand); font-weight:650; }
+.admin-advanced .admin-field { padding:.2rem 0 .5rem; max-width:32rem; }
+.admin-field .admin-field-error { color:var(--color-brand); font-weight:650; }
+.admin-field input[aria-invalid=true] { border-color:var(--color-brand); }

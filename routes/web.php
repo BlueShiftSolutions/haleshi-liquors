@@ -35,7 +35,8 @@ Route::prefix('admin')->group(function (): void {
     Route::middleware(['auth', 'auth.session'])->name('admin.')->group(function (): void {
         Route::get('/', DashboardController::class)->name('home');
         Route::post('/logout', [AdminSessionController::class, 'destroy'])->name('logout');
-        Route::resource('products', ProductsController::class)->except(['show', 'destroy']);
+        Route::resource('products', ProductsController::class)->except(['show', 'destroy', 'store']);
+        Route::post('/products', [ProductsController::class, 'store'])->middleware('throttle:admin-upload')->name('products.store');
         Route::post('/products/{product}/status', [ProductsController::class, 'status'])->name('products.status');
         Route::get('/products/{product}/images/{image}', [ImagesController::class, 'preview'])->whereNumber('image')->name('product-images.preview');
         Route::post('/products/{product}/images', [ProductImageController::class, 'store'])

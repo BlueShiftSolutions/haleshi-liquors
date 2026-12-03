@@ -46,6 +46,14 @@ Products are created as drafts. Publication, withdrawal, archival and restoratio
 
 Category ordering is stored in sort_order. Deletion checks all assigned products, including archived ones, and the foreign key enforces this restriction at the database boundary. Brand settings add a business name, HTTPS social links and UUID references for logo and hero files. Hours validation includes cross-midnight and cross-week overlap. The image processor re-encodes product and brand uploads as WebP in private storage. Old asset files are removed after the related database write succeeds. Product and brand reads resolve against the current database state.
 
+## Catalogue integration
+
+The product URL registry reserves canonical paths and historical paths in one unique namespace. It is backfilled from existing products. Normal name edits keep the current path. Explicit renames retain paths used while the product was published. Redirects look up the subject using the same publication scope as the catalogue, target the current path directly, and use HTTP 301 with a no-store cache policy. Historical URLs cannot be reassigned, including to the original product, to avoid reversal loops. Pre-migration URLs that are already missing from the database cannot be reconstructed automatically.
+
+Draft creation uses a per-admin form token backed by a database-unique idempotency key. The product and its variants, URL registration and optional initial image metadata are saved in one transaction. Variant price grouping is validated before commas are removed. The resulting decimal is checked against the existing DECIMAL(10,2) boundary. Product edits lock the product row and compare the submitted revision to prevent stale forms from overwriting newer details or inventory. Publication actions advance the same revision. Normal image changes use the existing independent product image workflow.
+
+Uploaded bytes are stored as private WebP. If the transaction fails, cleanup deletes the staged file only after checking that its key is unreferenced. A process crash or an unavailable database can leave a file for reconciliation. Keeping a possibly committed file is safer than removing a live product photo. The README describes the fixture and orphan review procedure.
+
 ## Minimum hosting requirements
 
 | Item | Requirement |

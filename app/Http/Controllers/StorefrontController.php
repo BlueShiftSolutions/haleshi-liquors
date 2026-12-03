@@ -7,7 +7,9 @@ use App\Models\Product;
 use App\Models\StoreSetting;
 use Brick\Math\BigDecimal;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
 
@@ -67,12 +69,25 @@ class StorefrontController
         ]);
     }
 
-    public function product(Request $request, string $slug): View
+    public function product(Request $request, string $slug): View|RedirectResponse
     {
         $product = Product::query()->published()->where('slug', $slug)->with([
             'category', 'images', 'variants' => fn ($query) => $query->orderBy('volume_ml'),
-        ])->firstOrFail();
+        ])->first();
         $size = $request->query('size');
+        if ($product === null) {
+            $current = Product::query()->published()
+                ->where('id', DB::table('product_urls')->select('product_id')->where('slug', $slug)->where('was_public', true))
+                ->value('slug');
+            abort_if($current === null || $current === $slug, 404);
+
+            $parameters = ['slug' => $current];
+            if (is_string($size) && strlen($size) <= 6 && ctype_digit($size)) {
+                $parameters['size'] = $size;
+            }
+
+            return redirect()->route('products.show', $parameters, 301)->header('Cache-Control', 'private, no-store');
+        }
         $variant = is_string($size) && ctype_digit($size)
             ? $product->variants->firstWhere('volume_ml', (int) $size)
             : null;

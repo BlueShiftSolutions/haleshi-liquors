@@ -61,3 +61,29 @@ The only scored SEO audit that failed was crawlability, which is deliberately bl
 - Captured 18 Chrome screenshots at 1440 and 390 pixels. Checked eight authenticated views at 320, 390 and 1440 pixels with zero horizontal overflow or page errors. Axe showed zero violations for the 16 audited desktop and mobile admin views.
 - On a phone-width Chrome viewport, created a category and product variant, uploaded a preview image, published the product, cancelled and confirmed archival, restored it as a draft, saved store hours, and verified that a password change invalidated a separate browser session.
 - Applied the additive migration to the local preview after a database export. The preview retained its 12 sample products and zero administrator rows. Browser exercises used an isolated review database and a temporary administrator.
+
+
+## 2026-12-03 · Milestone 4
+
+- Added automatic unique product slugs, an advanced URL field, and visibility-aware historical redirects. Normal title changes preserve existing URLs. Published aliases resolve directly to the current URL and are never reassigned.
+- Added exact server-side NPR price normalization for international and Nepali grouping. The draft form now starts with one bottle size, accepts an optional first photo, preserves entered text on validation errors, and uses a submission token to make safe replays return the same draft.
+- Passed 61 PHPUnit tests with 448 assertions on MariaDB 10.11.20 and PHP 8.4.28. Failure injection confirmed rollback for failed variant or image writes, cleaning interrupted uploads, and preserving the original photo when replacement failed. PHP syntax, Pint, JavaScript syntax, production asset compilation and both dependency audits passed.
+- Chrome verified draft-to-storefront publication, both grouped price formats, exact variants and stock, featured placement, catalogue and related products, and live branding, hours and location updates. Three 320px page checks had no horizontal overflow or axe violations. Two independent PHP server processes verified replay, simultaneous slug allocation and stale-update protection.
+- Exported the existing local preview before the additive migration. Test Whisky's original row, variants, image metadata and photo fingerprints matched after migration. No fixture cleanup was run.
+
+### Local regression comparison
+
+Compared the exact Milestone 3 commit against Milestone 4 with the same 12 seeded products, PHP runtime and Chrome 158. Lighthouse 13.7.0 ran one sample per configuration on loopback, with simulated 150 ms RTT and 4× CPU slowdown on mobile, and simulated 40 ms RTT on desktop. Both releases scored 100 for accessibility with CLS and TBT of zero in every audited configuration.
+
+| Page and profile | Performance M3 → M4 | LCP M3 → M4 |
+| --- | ---: | ---: |
+| Home mobile | 98 → 100 | 2.18 → 1.70 s |
+| Home desktop | 100 → 100 | 0.73 → 0.67 s |
+| Catalogue mobile | 98 → 98 | 1.94 → 1.95 s |
+| Catalogue desktop | 94 → 96 | 1.22 → 1.11 s |
+| Product mobile | 100 → 100 | 1.37 → 1.37 s |
+| Dashboard mobile | 100 → 100 | 0.90 → 0.90 s |
+| Dashboard desktop | 100 → 100 | 0.24 → 0.25 s |
+| Add product mobile | 100 → 100 | 0.90 → 0.90 s |
+
+Live-host and field measurements remain pending. Preview noindex protections stayed enabled.

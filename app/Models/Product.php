@@ -12,6 +12,8 @@ class Product extends Model
 {
     protected $fillable = ['category_id', 'slug', 'name', 'brand', 'description', 'is_featured', 'published_at', 'archived_at'];
 
+    protected $hidden = ['creation_key'];
+
     protected function casts(): array
     {
         return ['is_featured' => 'boolean', 'published_at' => 'immutable_datetime', 'archived_at' => 'immutable_datetime'];

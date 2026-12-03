@@ -4,16 +4,21 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\NprPrice;
+use App\Services\ProductEditor;
+use App\Services\ProductUrls;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ProductsController
 {
+    public function __construct(private ProductEditor $editor, private ProductUrls $urls) {}
+
     public function index(Request $request): View|RedirectResponse
     {
         $validator = Validator::make($request->query(), [
@@ -85,13 +90,15 @@ class ProductsController
             if (($locked->archived_at !== null) !== ($action === 'restore')) {
                 throw ValidationException::withMessages(['action' => 'Reload the product and choose an available action.']);
             }
+            $this->urls->remember($locked);
             $changes = match ($action) {
                 'publish' => ['published_at' => now()],
                 'unpublish' => ['published_at' => null],
                 'archive' => ['archived_at' => now()],
                 'restore' => ['archived_at' => null, 'published_at' => null],
             };
-            $locked->update($changes);
+            $locked->forceFill($changes + ['lock_version' => (int) $locked->lock_version + 1])->save();
+            $this->urls->remember($locked);
         });
 
         return to_route('admin.products.edit', $product)->with('status', match ($action) {
@@ -104,51 +111,46 @@ class ProductsController
 
     private function form(Product $product): View
     {
-        return view('admin.products.form', ['product' => $product, 'categories' => Category::query()->ordered()->get()]);
+        return view('admin.products.form', ['product' => $product, 'categories' => Category::query()->ordered()->get(), 'creationToken' => (string) Str::uuid()]);
     }
 
     private function save(Request $request, Product $product): RedirectResponse
     {
-        $slug = Rule::unique('products', 'slug');
-        if ($product->exists) {
-            $slug->ignore($product);
+        $input = $request->all();
+        if (is_array($input['variants'] ?? null)) {
+            foreach ($input['variants'] as $key => $variant) {
+                if (is_array($variant) && array_key_exists('price_npr', $variant) && $variant['price_npr'] !== null) {
+                    $input['variants'][$key]['price_npr'] = NprPrice::normalize($variant['price_npr']) ?? 'invalid';
+                }
+            }
         }
-        $data = $request->validate([
+        $draftOnly = $product->exists ? 'prohibited' : 'nullable';
+        $data = Validator::make($input, [
             'name' => 'required|string|max:160',
             'brand' => 'required|string|max:120',
             'description' => 'nullable|string|max:10000',
             'category_id' => 'required|integer|exists:categories,id',
-            'slug' => ['required', 'string', 'max:180', 'regex:/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/', $slug],
+            'slug' => ['nullable', 'string', 'max:180', 'regex:/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/'],
             'is_featured' => 'sometimes|boolean',
+            'revision' => 'sometimes|integer|min:0',
+            'creation_token' => [$draftOnly, 'uuid'],
+            'initial_image' => [$draftOnly, 'file', 'max:5120', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp'],
+            'initial_alt_text' => [$draftOnly, 'required_with:initial_image', 'string', 'max:240'],
             'variants' => 'sometimes|array|max:24',
             'variants.*' => 'array:volume_ml,price_npr,in_stock',
             'variants.*.volume_ml' => 'required|integer|min:1|max:100000|distinct',
-            'variants.*.price_npr' => ['required', 'regex:/\A(?:0|[1-9][0-9]{0,7})(?:\.[0-9]{1,2})?\z/'],
+            'variants.*.price_npr' => ['required', 'regex:'.NprPrice::DECIMAL],
             'variants.*.in_stock' => 'sometimes|boolean',
         ], [
-            'slug.regex' => 'Use lowercase letters, numbers and hyphens. The demo- prefix is reserved for preview products.',
-            'variants.*.price_npr.regex' => 'Enter a valid NPR price with up to two decimal places.',
-        ]);
-        if (str_starts_with($data['slug'], 'demo-') && $data['slug'] !== $product->slug) {
-            throw ValidationException::withMessages(['slug' => 'The demo- prefix is reserved for preview products.']);
-        }
-        $variants = $data['variants'] ?? [];
-        unset($data['variants']);
+            'slug.regex' => 'Use lowercase letters, numbers and hyphens.',
+            'variants.*.price_npr.regex' => 'Bottle size :position price must be 0 to 99,999,999.99 NPR, with valid grouping and up to two decimal places.',
+            'variants.*.price_npr.required' => 'Enter a price for bottle size :position.',
+        ])->validate();
         $data['is_featured'] = $request->boolean('is_featured');
+        $saved = $this->editor->save($product, $data, $request->user()->id);
 
-        $saved = DB::transaction(function () use ($product, $data, $variants): Product {
-            $locked = $product->exists ? Product::query()->lockForUpdate()->findOrFail($product->id) : $product;
-            $locked->fill($data)->save();
-            foreach ($variants as $variant) {
-                $locked->variants()->updateOrCreate(['volume_ml' => $variant['volume_ml']], [
-                    'price_npr' => $variant['price_npr'], 'in_stock' => (bool) ($variant['in_stock'] ?? false),
-                ]);
-            }
-            $locked->variants()->whereNotIn('volume_ml', array_column($variants, 'volume_ml'))->delete();
-
-            return $locked;
-        });
-
-        return to_route('admin.products.edit', $saved)->with('status', $product->wasRecentlyCreated ? 'Draft product created.' : 'Product saved.');
+        return to_route('admin.products.edit', $saved)->with('status', $saved->wasRecentlyCreated
+            ? 'Draft product created.'
+            : ($product->exists ? 'Product saved.' : 'This draft is already saved.'));
     }
 }

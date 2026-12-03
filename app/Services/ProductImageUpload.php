@@ -56,7 +56,7 @@ class ProductImageUpload
                 return [$record, $previous];
             });
         } catch (Throwable $exception) {
-            $this->discard($path);
+            $this->discardUnreferenced($key);
             throw $exception;
         }
         if ($previous !== null) {
@@ -64,6 +64,18 @@ class ProductImageUpload
         }
 
         return $image;
+    }
+
+    public function discardUnreferenced(string $key): void
+    {
+        try {
+            // A failed commit acknowledgement does not prove that MariaDB rolled back.
+            if (! ProductImage::query()->where('object_key', $key)->exists()) {
+                $this->discard(self::path($key));
+            }
+        } catch (Throwable $exception) {
+            report($exception);
+        }
     }
 
     public function discard(string $path): void
