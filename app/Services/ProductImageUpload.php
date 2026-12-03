@@ -1,0 +1,100 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Product;
+use App\Models\ProductImage;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use RuntimeException;
+use Throwable;
+
+class ProductImageUpload
+{
+    public static function path(string $key): string
+    {
+        abort_unless(Str::isUuid($key), 404);
+
+        return "product-images/{$key}.webp";
+    }
+
+    public function store(Product $product, UploadedFile $file, string $alt): ProductImage
+    {
+        [$bytes, $width, $height] = $this->encode($file);
+        $key = (string) Str::uuid();
+        $path = self::path($key);
+        $disk = Storage::disk('local');
+
+        try {
+            return DB::transaction(function () use ($product, $disk, $path, $key, $alt, $width, $height, $bytes): ProductImage {
+                $locked = Product::query()->lockForUpdate()->findOrFail($product->getKey());
+                $images = $locked->images()->reorder();
+
+                if ((clone $images)->count() >= 12) {
+                    throw ValidationException::withMessages(['image' => 'A product can hold up to 12 images.']);
+                }
+
+                $lastPosition = $images->max('sort_order');
+                $disk->put($path, $bytes);
+
+                return $locked->images()->create([
+                    'object_key' => $key,
+                    'alt_text' => $alt,
+                    'width' => $width,
+                    'height' => $height,
+                    'sort_order' => $lastPosition === null ? 0 : $lastPosition + 1,
+                ]);
+            });
+        } catch (Throwable $exception) {
+            try {
+                $disk->delete($path);
+            } catch (Throwable $cleanupFailure) {
+                report($cleanupFailure);
+            }
+
+            throw $exception;
+        }
+    }
+
+    private function encode(UploadedFile $file): array
+    {
+        $input = $file->get();
+        $size = @getimagesizefromstring($input);
+
+        if ($size === false || ! in_array($size[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)
+            || $size[0] < 1 || $size[1] < 1 || $size[0] > 4096 || $size[1] > 4096
+            || $size[0] * $size[1] > 4_000_000) {
+            throw ValidationException::withMessages(['image' => 'Use a JPEG, PNG or WebP image with at most 4 megapixels and 4096 pixels on either side.']);
+        }
+
+        $source = @imagecreatefromstring($input);
+        if ($source === false) {
+            throw ValidationException::withMessages(['image' => 'The image could not be decoded.']);
+        }
+
+        $scale = min(1, 1600 / max($size[0], $size[1]));
+        $width = max(1, (int) round($size[0] * $scale));
+        $height = max(1, (int) round($size[1] * $scale));
+        $target = imagecreatetruecolor($width, $height);
+        imagealphablending($target, false);
+        imagesavealpha($target, true);
+        imagecopyresampled($target, $source, 0, 0, 0, 0, $width, $height, $size[0], $size[1]);
+
+        ob_start();
+        try {
+            $encoded = imagewebp($target, null, 82);
+            $bytes = ob_get_contents();
+        } finally {
+            ob_end_clean();
+        }
+
+        if (! $encoded || ! is_string($bytes) || $bytes === '') {
+            throw new RuntimeException('The image could not be encoded as WebP.');
+        }
+
+        return [$bytes, $width, $height];
+    }
+}

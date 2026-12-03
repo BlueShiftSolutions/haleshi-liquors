@@ -1,54 +1,61 @@
 # Architecture
 
-## Decisions
+## Runtime and budget
 
-- Use the Next.js App Router with strict TypeScript on Node.js 24. The development preview is statically generated. Public routes can be server-rendered or cached by data type. Keep admin requests dynamic. Invalidate affected catalogue and store caches after committed writes and bound cache lifetimes around scheduled publication.
-- Tailwind CSS 4 theme variables define reusable brand, typography, focus, width and corner-radius tokens. Start with the system font stack for local rendering without font requests.
-- PostgreSQL and Supabase provide relational constraints, Auth and Storage. Versioned SQL owns the schema. Install Supabase application clients when the authorized work starts using them.
-- ESLint 10 uses dedicated Next.js, React Hooks and TypeScript rules. Several plugins in the bundled Next.js lint preset currently declare peers through ESLint 9, which has reached end of life. Prettier handles formatting separately. Node's built-in runner and dev-only PGlite execute the actual migration against embedded PostgreSQL.
-- The preview emits baseline security headers and noindex metadata. Define a tested Content Security Policy, HTTPS/HSTS settings and endpoint rate limits as the corresponding routes and host are introduced.
+Laravel 13 renders Blade on standard Apache/PHP hosting. It supports PHP 8.3 and receives security fixes through March 17, 2028. Node.js 24 and the Tailwind 4 CLI build minified CSS locally. The application has no client-side JavaScript dependency. MySQL or MariaDB owns relational data. Laravel uses file-backed sessions and rate limits, synchronous execution, and private local image storage. [Laravel support policy](https://laravel.com/docs/13.x/releases)
 
-## Data model
+The hosting target is **NPR 1,500–2,500 per year** against the NPR 15,000 project development budget. Managed authentication, external storage, Redis, VPS, and worker subscriptions are unnecessary. No provider is selected and the target is unverified. Before recommending a plan, confirm the tax-inclusive renewal price, PHP and GD features, database version, document-root support, CPU/memory/process/IO and inode limits, free certificate renewal, backup/export access, and written acceptable-use terms for a Nepalese alcohol catalogue. Domain ownership and registration for `haleshimart.com.np` are pending.
 
-| Table              | Role                                                                                                   |
-| ------------------ | ------------------------------------------------------------------------------------------------------ |
-| `categories`       | Unique slugs, names and descriptions                                                                   |
-| `products`         | Category reference, unique slug, name, brand, description, featured flag and publication/archive times |
-| `product_variants` | One row per product and bottle volume, with exact numeric NPR price and stock flag                     |
-| `product_images`   | Ordered image references, alt text and intrinsic dimensions                                            |
-| `store_settings`   | Singleton with business description, address, phone, email and Google Place ID                         |
-| `store_hours`      | Weekly opening intervals in Nepal local time, including intervals that close the next day              |
-| `admin_profiles`   | Administrator allowlist linked to Supabase Auth identities                                             |
+The contact page can use Google Maps' **Share → Embed a map** iframe for the verified shop pin and a directions link using Maps URLs. Store a validated Google Maps embed URL if the chosen embed needs it. Restrict the future iframe source and add a narrow CSP rule when the contact page is implemented. Maps URLs require no API key. [Google Maps sharing](https://support.google.com/maps/answer/7101463) · [Google Maps URLs](https://developers.google.com/maps/documentation/urls/get-started)
 
-Price constraints accept nonnegative values with up to two decimal places. Parse and validate decimal input at the server boundary before persisting. Product deletion cascades to variant and image records. Category deletion is restricted while a product references it. The eventual settings form should reject overlapping opening intervals.
+## Database and public visibility
 
-The migration indexes category lookups, variant price queries, featured and catalogue sorting, and generated full-text search over names and brands. Use parameterized queries and deterministic pagination. Keep variants attached to the matched product when interpreting price and stock.
+| Table | Design |
+| --- | --- |
+| `administrators` | Unique email, password hash and timestamps |
+| `categories` | Unique slugs, names and descriptions |
+| `products` | Category FK, unique slug, name, brand, description, featured flag and publication/archive dates |
+| `product_variants` | Product FK, unique bottle volume per product, exact `DECIMAL(10,2)` NPR price and stock flag |
+| `product_images` | Product FK, ordered UUID object keys, alt text and intrinsic dimensions |
+| `store_settings` | Singleton description, address, contact and Maps Place ID |
+| `store_hours` | Weekly intervals in Nepal local time, including overnight closing |
 
-## Access and image lifecycle
+Eloquent supplies bound parameters and relationships. The database enforces nonnegative price and valid volume. The Eloquent price setter validates the submitted decimal before the database can round it. Persist application price writes through that setter and treat values as decimal strings. Products cascade to their variants and image records. The category FK restricts deletion while in use. The eventual hours editor should reject overlapping intervals.
 
-Anonymous roles can read current published catalogue rows, published image metadata, categories and store settings. The database checks membership in the administrator allowlist for writes and access to inactive products. Create Auth users through a trusted operator workflow and add their IDs to the allowlist. Disable public registration in the hosted project before exposing authentication.
+Public product lookups must start with the `published()` scope. It excludes missing/future publication times and any archive marker. The public image endpoint applies that scope across the product relationship. Extend this boundary to product pages, search, sitemap and any future structured data. The schema indexes category and visibility lookups, featured products, and variant prices and provides full-text search over name and brand. Use bound search parameters, deterministic pagination, and keep price and stock filters tied to variants. Application datetimes are UTC, while opening interval times represent Nepal local time.
 
-Future admin handlers must verify the server-side session and use the user's credentials for authorized writes so RLS stays in effect. Keep elevated credentials server-only and narrowly scoped.
+## Security and image handling
 
-The private `product-images` bucket accepts WebP and AVIF up to 5 MiB under generated object names. The upload handler must validate size, decoded format and dimensions, re-encode image bytes and apply appropriate limits before storage. For public delivery, resolve image metadata using a public database query before signing or serving its matching object. Use immutable names on replacement. After SQL commits, remove the prior object or queue it for retry. If SQL fails, remove the newly uploaded object. Keep signed URL expiration and cache lifetimes aligned.
+- Administrators are provisioned at a trusted terminal. The single session guard uses bcrypt, an authenticated route group and password-change session checks. Login regenerates the session and logout invalidates it. The app rate-limits login by IP and failed account/IP pair, with a separate authenticated upload limit.
+- Laravel web middleware provides CSRF protection. Production sessions require secure, HTTP-only cookies with SameSite=Lax by default. Laravel serves no public registration endpoint. Keep credentials and `APP_KEY` in the private server environment. Public indexing requires production mode plus an explicit flag, and admin responses remain excluded.
+- Uploads accept JPEG, PNG and WebP up to 5 MiB. The handler checks media type, extension, dimensions and decoded pixels, limits source size to four megapixels, and re-encodes to WebP at up to 1,600 pixels on the longest side. The handler ignores the client filename when writing and stores a generated UUID under `storage/app/private/product-images`. The write is coordinated with the database and failed writes attempt file cleanup. Image reads use a validated UUID and recheck publication status on every request.
+- The eventual image replacement and product deletion workflows should remove superseded bytes after successful database commits and reconcile orphaned files during maintenance. Keep the application and uploads on persistent storage outside the public root.
 
-## Backup and recovery
+## Minimum hosting requirements
 
-1. Before launch, assign a recovery owner and agree on recovery point, recovery time and retention targets.
-2. Enable and monitor the provider's database backups. Keep an encrypted off-project copy of database data and independently back up the actual image objects by key. Retain the migration history and document deployment and Auth settings separately.
-3. Restore into an isolated project using the provider's restore workflow. Restore image bytes, configure Auth and access, and verify representative products, prices, files, login and RLS before cutover.
-4. During an incident, pause writes, record the selected restore point and reconcile changes since that point before restoring service. Rehearse the workflow before launch and after material changes.
+| Item | Requirement |
+| --- | --- |
+| PHP | PHP 8.3+ in a supported release, preferably 8.4 or newer. Enable Ctype, cURL, DOM, Fileinfo, Filter, Hash, Mbstring, OpenSSL, PCRE, PDO, PDO MySQL, Session, Tokenizer, XML and GD with JPEG, PNG and WebP decode/encode. |
+| Database | MySQL 8.4 LTS or MariaDB 10.11 LTS or a newer supported release, with InnoDB, strict SQL mode, enforced CHECK constraints, FULLTEXT indexes and utf8mb4. |
+| Memory and upload | PHP `memory_limit` at least 128 MiB, preferably 256 MiB. Set `upload_max_filesize=6M`, `post_max_size=8M` or higher, and permit at least 8 MiB at the web server. The app enforces a 5 MiB per-image limit. |
+| Storage | Budget at least 1 GB initially for a small catalogue, dependencies, logs and working headroom. Size the plan and inode allowance to the real image count. Include space for an update and keep durable backup copies off-host. |
+| Web server | Apache 2.4 with PHP handling, URL rewriting and `.htaccess` support for FileInfo, Options (Indexes) and AuthConfig, or equivalent provider-managed configuration. Disable directory listings and MultiViews. Laravel's public files alone belong in the document root. |
+| SSL and control panel | Hosting-provided SSL with automatic renewal and HTTPS redirect, per-domain PHP selection, database administration/import/export and file management. |
+| Build tools | Composer 2 on the build machine and Node.js 24 to compile Tailwind. Upload prepared `vendor/` and `public/assets/` where server tooling is unavailable. |
 
-Supabase database backups cover Storage metadata. Back up image bytes separately. [Supabase backup documentation](https://supabase.com/docs/guides/platform/backups)
+[Laravel PHP requirements](https://laravel.com/docs/13.x/deployment#server-requirements) · [MariaDB release maintenance](https://mariadb.org/about/#mariadb-server-long-term-release-maintenance-periods) · [cPanel PHP selection](https://docs.cpanel.net/cpanel/software/multiphp-manager-for-cpanel/)
 
-## Infrastructure cost estimate
+## Deployment procedure
 
-| Service                                             | Estimated USD per month | Basis                                                                                                                                                                                               |
-| --------------------------------------------------- | ----------------------: | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Local development                                   |                       0 | Existing development machine                                                                                                                                                                        |
-| Supabase Pro                                        |                 From 25 | One production project on included Micro compute. Extra projects, usage and recovery add-ons can increase cost. [Supabase pricing](https://supabase.com/pricing)                                    |
-| Vercel Pro                                          |                 From 20 | Managed Next.js hosting for commercial use, with usage and team costs subject to plan limits. [Vercel pricing](https://vercel.com/pricing)                                                          |
-| Google Maps Embed API                               |                       0 | Embed requests are free. Google requires a billing-enabled project and a restricted API key for the API. [Maps Embed quickstart](https://developers.google.com/maps/documentation/embed/quickstart) |
-| Domain, transactional email and off-project backups |                     TBD | Domain ownership, authentication workflow and backup retention are pending                                                                                                                          |
+1. Build a fresh local release from both lockfiles. Run `composer install --no-dev --prefer-dist --optimize-autoloader`, then `npm ci && npm run build`. Include `vendor/`, compiled `public/assets/`, the hidden `public/.htaccess` file, application source and required writable directories. Exclude `node_modules/`, test fixtures, `.git`, local credentials, logs, sessions and any cached config compiled on the workstation. Run `composer check-platform-reqs --no-dev` against the target runtime or an equivalent local PHP installation.
+2. Upload outside the current document root by control panel or SFTP. Set the domain's document root to the release's `public/` directory. For a fixed primary-domain `public_html`, keep the application at a sibling path such as `~/haleshi-mart` and copy only the contents of `public/` into `public_html`. In that deployed `index.php`, resolve all three relative paths for maintenance, vendor autoload and bootstrap from `__DIR__.'/../haleshi-mart'`. Call `$app->usePublicPath(__DIR__)` before handling the request. Verify the host allows PHP to read that private sibling. [cPanel document-root configuration](https://docs.cpanel.net/cpanel/domains/domains/manage-the-domain/#new-document-root)
+3. Create a private database and account-scoped credentials. Set `APP_ENV=production`, `APP_DEBUG=false`, an HTTPS `APP_URL`, a new `APP_KEY`, `SESSION_DRIVER=file`, `SESSION_SECURE_COOKIE=true`, `CACHE_STORE=file`, `QUEUE_CONNECTION=sync` and `SITE_INDEXABLE=false`. Place configuration outside the document root, and grant the PHP account write access to `storage/` and `bootstrap/cache/`. Keep migrations off the web.
+4. With a terminal, use `php artisan migrate --force` and provision the first administrator with `php artisan admin:provision <email>`. Laravel can generate the key with `php artisan key:generate`. Optionally run `php artisan optimize` on the server after configuration is final.
+5. Without a terminal, generate the key in a trusted local environment with `php artisan key:generate --show`. Run the migrations in a clean local database on the same engine/version, provision the intended administrator with the local command, export that database including the `migrations` ledger, and import via phpMyAdmin. The dump contains a password hash and must stay private. Rehearse any later upgrade against a private restored copy. With panel-only access, apply reviewed upgrade SQL and update the migration ledger only after the SQL succeeds. Never import an initial release dump over live business data.
+6. Enable provider SSL renewal and HTTPS redirection. Verify rewriting, CSS, login/logout, CSRF, protected routes, HTTPS cookie attributes and noindex. Request `/.env`, `/composer.json`, `/vendor/autoload.php` and private storage paths to confirm they are inaccessible. Rehearse replacement and rollback in a protected environment and keep SQL exports outside the web root.
 
-The illustrative paid baseline is **USD 45/month** before taxes, usage, extra projects or services. Vercel Pro and Supabase Pro are budgeting candidates. Hosting and billing decisions remain pending client approval.
+## Backup and restoration
+
+Assign an owner and agree the recovery point and retention before launch. Export a consistent database snapshot and the matching private image directory. For a manual backup, pause writes while capturing both and record the release commit and timestamp. Store encrypted copies off-host, with a separately protected copy of configuration and `APP_KEY`. Keep provider backups as additional copies and verify exports can be downloaded.
+
+Restore the matching code and CSS into an isolated private environment. Import the SQL and restore files under `storage/app/private/product-images`, reapply permissions, restore the key if appropriate, and create fresh sessions. Check migration status, administrator access, catalogue visibility, matching image objects, NPR prices, HTTPS and public-root isolation before switching traffic. Reconcile any changes since the snapshot. During updates preserve the private uploads directory and test restoration before discarding the previous release.

@@ -1,44 +1,36 @@
 # Haleshi Mart
 
-Foundation for an English-language storefront and in-store product catalogue for Haleshi Mart, a bottle shop in Nepal. The current route is a local development preview.
+Laravel foundation for an English-language storefront and in-store product catalogue for a bottle shop in Nepal. Milestone 1B covers the shared-hosting architecture, preview, database and secured administrator entry points. The previous implementation is preserved on `archive/milestone-1-nextjs`.
 
 ## Local development
 
-Use Node.js 24 and npm. Run from the repository root.
+Install PHP 8.3+ with the extensions in [Architecture](ARCHITECTURE.md#minimum-hosting-requirements), Composer 2, Node.js 24 and MySQL 8.4 LTS or MariaDB 10.11 LTS or later in a supported series. Create a local database and copy `.env.example` to `.env` with local credentials.
 
 ```sh
+composer install
+php artisan key:generate
+php artisan migrate
 npm ci
-npm run dev
+npm run build
+php artisan serve
 ```
 
-Open http://localhost:3000. The preview and the automated tests run without a Supabase account, Docker, or external credentials. Copy `.env.example` to `.env.local` when connecting services. The publishable key is intended for public clients. Keep privileged keys in the server-side secret store when they are needed.
+Open http://127.0.0.1:8000. Provision an administrator with `php artisan admin:provision <email>`. The command prompts for a password and confirmation. Use `--reset-password` to rotate an existing administrator's password. Administrator sign-in is at `/admin/login`. The preview is excluded from indexing by default.
 
 ## Checks
 
+Create a separate, disposable MySQL or MariaDB database ending in `_test` or `_ci`. Put its credentials in `.env.testing` or set the corresponding environment variables. Tests rebuild this database and create their own fixtures.
+
 ```sh
-npm run format:check
-npm run lint
-npm run typecheck
-npm test
+composer lint
+composer test
+composer audit
 npm run build
 npm audit
 ```
 
-The test suite runs the versioned migration in embedded PostgreSQL with minimal Supabase schemas. Fixtures exist only inside the tests.
-
-## Verify against local Supabase
-
-With Docker running, use the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) from the repository root.
-
-```sh
-npx supabase@3.5.0 start
-npx supabase@3.5.0 db reset --local
-```
-
-The reset recreates the local database and discards its data. The checked-in config disables local signups and seeding. A future hosted project needs its own signup settings and administrator provisioning. See [architecture](ARCHITECTURE.md) for access, recovery and cost decisions.
-
 ## Project records
 
 - [Project specification](PROJECT_SPEC.md)
-- [Architecture](ARCHITECTURE.md)
+- [Architecture, deployment and recovery](ARCHITECTURE.md)
 - [Development log](DEVELOPMENT_LOG.md)

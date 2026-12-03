@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Product extends Model
+{
+    protected $fillable = ['category_id', 'slug', 'name', 'brand', 'description', 'is_featured', 'published_at', 'archived_at'];
+
+    protected function casts(): array
+    {
+        return ['is_featured' => 'boolean', 'published_at' => 'immutable_datetime', 'archived_at' => 'immutable_datetime'];
+    }
+
+    #[Scope]
+    protected function published(Builder $query): void
+    {
+        $query->whereNull('archived_at')->where('published_at', '<=', now());
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function variants(): HasMany
+    {
+        return $this->hasMany(ProductVariant::class);
+    }
+
+    public function images(): HasMany
+    {
+        return $this->hasMany(ProductImage::class)->orderBy('sort_order');
+    }
+}
