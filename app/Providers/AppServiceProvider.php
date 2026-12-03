@@ -2,10 +2,14 @@
 
 namespace App\Providers;
 
+use App\Models\Administrator;
 use App\Models\StoreSetting;
+use App\Services\SitePublication;
+use App\Services\StorefrontMetadata;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -14,6 +18,11 @@ class AppServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
+        if (app()->isProduction()) {
+            config(['app.debug' => false]);
+        }
+
+        Gate::define('access-admin', fn (Administrator $administrator) => ! app()->isProduction() || $administrator->production_provisioned);
         Paginator::useTailwind();
 
         View::composer('admin.*', function (\Illuminate\View\View $view): void {
@@ -21,8 +30,9 @@ class AppServiceProvider extends ServiceProvider
         });
         View::composer('storefront', function (\Illuminate\View\View $view): void {
             if (! array_key_exists('store', $view->getData())) {
-                $view->with('store', StoreSetting::find(1));
+                $view->with('store', SitePublication::showStoreDetails() ? StoreSetting::find(1) : null);
             }
+            $view->with('seo', app(StorefrontMetadata::class)->make(request(), $view->getData()));
         });
 
         RateLimiter::for('admin-login', fn (Request $request) => Limit::perMinute(20)->by($request->ip()));

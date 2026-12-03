@@ -1,6 +1,6 @@
 # Haleshi Mart
 
-English-language storefront and in-store catalogue for a bottle shop in Nepal. Milestone 4 integrates product entry, URL history and image handling across the administrator dashboard and public catalogue. The previous implementation is preserved on `archive/milestone-1-nextjs`.
+English-language storefront and in-store catalogue for a bottle shop in Nepal. The Laravel catalogue and administration application is prepared for a private shared-hosting release. Public launch awaits approval. The previous implementation is preserved on `archive/milestone-1-nextjs`.
 
 ## Windows preview on this workstation
 
@@ -69,3 +69,9 @@ npm audit
 - [Project specification](PROJECT_SPEC.md)
 - [Architecture, deployment and recovery](ARCHITECTURE.md)
 - [Development log](DEVELOPMENT_LOG.md)
+
+## Release and operational guides
+
+- [Owner guide](docs/OWNER_GUIDE.md)
+- [Shared-hosting deployment and release builder](docs/DEPLOYMENT.md)
+- [Developer maintenance, fixture review and recovery](docs/MAINTENANCE.md)

@@ -24,6 +24,10 @@ class AdminSessionController
             'Retry-After' => RateLimiter::availableIn($key),
         ]);
 
+        if (app()->isProduction()) {
+            $credentials['production_provisioned'] = true;
+        }
+
         if (strlen($credentials['password']) > 72 || str_contains($credentials['password'], "\0") || ! Auth::attempt($credentials)) {
             RateLimiter::hit($key, 60);
 

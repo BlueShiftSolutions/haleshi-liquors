@@ -3,11 +3,16 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@hasSection('title')@yield('title')@else{{ $store?->business_name ?? 'Haleshi Mart' }} | Bottle shop catalogue @endif</title>
-    <meta name="description" content="@yield('description', 'Browse the Haleshi Mart bottle shop catalogue, compare bottle sizes and check store information.')">
-    @unless (app()->isProduction() && config('site.indexable') && ! request()->is('admin', 'admin/*'))
+    @if (isset($seo))
+        <title>{{ $seo['title'] }}</title>
+        <meta name="description" content="{{ $seo['description'] }}">
+        @include('partials.seo')
+    @else
+        <title>@yield('title', 'Haleshi Mart')</title>
+    @endif
+    @if (! \App\Services\SitePublication::indexingEnabled() || ! isset($seo) || request()->routeIs('privacy') || \App\Services\SitePublication::isFilteredCatalogue(request()))
         <meta name="robots" content="noindex, nofollow">
-    @endunless
+    @endif
     <link rel="stylesheet" href="{{ asset('assets/app.css') }}?v={{ is_file(public_path('assets/app.css')) ? filemtime(public_path('assets/app.css')) : 0 }}">
 </head>
 <body>

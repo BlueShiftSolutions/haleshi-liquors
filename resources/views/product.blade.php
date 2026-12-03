@@ -11,7 +11,7 @@
             <ol>
                 <li><a href="{{ route('home') }}">Home</a></li>
                 <li><a href="{{ route('catalogue') }}">Catalogue</a></li>
-                <li><a href="{{ route('catalogue', ['category' => $product->category->slug]) }}">{{ $product->category->name }}</a></li>
+                <li><a href="{{ route('categories.show', $product->category->slug) }}">{{ $product->category->name }}</a></li>
                 <li aria-current="page">{{ $product->name }}</li>
             </ol>
         </nav>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\StoreSetting;
+use App\Services\SitePublication;
 use Brick\Math\BigDecimal;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -25,11 +26,27 @@ class StorefrontController
         ]);
     }
 
+    public function category(Request $request, string $slug): View
+    {
+        $category = Category::query()->where('slug', $slug)->whereHas('products', fn ($query) => $query->published())->firstOrFail();
+
+        return $this->catalogueView($request, $category);
+    }
+
     public function catalogue(Request $request): View
     {
-        $input = array_filter($request->only(['q', 'category', 'min', 'max']), 'is_string');
+        return $this->catalogueView($request);
+    }
+
+    private function catalogueView(Request $request, ?Category $category = null): View
+    {
+        $requested = $request->only(['q', 'category', 'min', 'max']);
+        if ($category !== null) {
+            $requested['category'] = $category->slug;
+        }
+        $input = array_filter($requested, 'is_string');
         $price = 'regex:/\A[0-9]{1,8}(?:\.[0-9]{1,2})?\z/';
-        $validator = Validator::make($request->only(['q', 'category', 'min', 'max']), [
+        $validator = Validator::make($requested, [
             'q' => ['nullable', 'string', 'max:100'],
             'category' => ['nullable', 'string', 'max:160', 'regex:/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/'],
             'min' => ['nullable', $price],
@@ -61,9 +78,19 @@ class StorefrontController
             $query->where(fn ($q) => $q->whereRaw("name LIKE ? ESCAPE '!'", [$like])->orWhereRaw("brand LIKE ? ESCAPE '!'", [$like]));
         }
 
+        $categories = Category::query()->has('products', '>', 0, 'and', fn ($query) => $query->published())->ordered()->get();
+        $paginationFilters = $filters;
+        if ($category !== null) {
+            unset($paginationFilters['category']);
+        }
+        $products = $errors->isEmpty() ? $query->paginate(8)->appends($paginationFilters) : null;
+        abort_if($products !== null && $products->currentPage() > $products->lastPage(), 404);
+
         return view('catalogue', [
-            'products' => $errors->isEmpty() ? $query->paginate(8)->appends($filters) : null,
-            'categories' => Category::query()->has('products', '>', 0, 'and', fn ($query) => $query->published())->ordered()->get(),
+            'products' => $products,
+            'categories' => $categories,
+            'categoryPage' => $category,
+            'seoCategory' => $category ?? $categories->firstWhere('slug', $filters['category'] ?? null),
             'filters' => $input,
             'filterErrors' => $errors,
         ]);
@@ -86,7 +113,7 @@ class StorefrontController
                 $parameters['size'] = $size;
             }
 
-            return redirect()->route('products.show', $parameters, 301)->header('Cache-Control', 'private, no-store');
+            return redirect()->away(SitePublication::url('products.show', $parameters), 301)->header('Cache-Control', 'private, no-store');
         }
         $variant = is_string($size) && ctype_digit($size)
             ? $product->variants->firstWhere('volume_ml', (int) $size)
@@ -121,6 +148,6 @@ class StorefrontController
 
     private function store(): ?StoreSetting
     {
-        return StoreSetting::query()->with('hours')->find(1);
+        return SitePublication::showStoreDetails() ? StoreSetting::query()->with('hours')->find(1) : null;
     }
 }

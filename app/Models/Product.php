@@ -16,14 +16,14 @@ class Product extends Model
 
     protected function casts(): array
     {
-        return ['is_featured' => 'boolean', 'published_at' => 'immutable_datetime', 'archived_at' => 'immutable_datetime'];
+        return ['is_preview' => 'boolean', 'is_featured' => 'boolean', 'release_approved_at' => 'immutable_datetime', 'published_at' => 'immutable_datetime', 'archived_at' => 'immutable_datetime'];
     }
 
     #[Scope]
     protected function published(Builder $query): void
     {
         $query->whereNull('archived_at')->where('published_at', '<=', now())
-            ->when(app()->isProduction(), fn (Builder $visible) => $visible->where('slug', 'not like', 'demo-%'));
+            ->when(app()->isProduction(), fn (Builder $visible) => $visible->whereNotNull('release_approved_at')->where('is_preview', false)->where('slug', 'not like', 'demo-%'));
     }
 
     public function category(): BelongsTo

@@ -2,13 +2,14 @@
 
 @section('content')
     <div class="shell">
-        <section class="hero" aria-labelledby="hero-title">
+        <section @class(['hero', 'hero-text-only' => app()->isProduction() && ! $store?->hero_key]) aria-labelledby="hero-title">
             <div class="hero-content">
                 <h1 id="hero-title">Your local<br> bottle shop.</h1>
                 <p>Explore the {{ $store?->business_name ?: 'Haleshi Mart' }} catalogue, compare bottle sizes and check availability before you visit.</p>
                 @include('partials.search')
                 <a class="text-link" href="{{ route('catalogue') }}">Explore the full catalogue</a>
             </div>
+            @if (! app()->isProduction() || $store?->hero_key)
             <div class="hero-photo">
                 @if ($store?->hero_key)
                     <img src="{{ route('store-media.show', ['hero', $store->hero_key]) }}" width="1200" height="800" alt="" fetchpriority="high">
@@ -19,6 +20,7 @@
                     width="1200" height="800" alt="" fetchpriority="high">
                 @endif
             </div>
+            @endif
         </section>
 
         <section class="section" aria-labelledby="categories-title">
@@ -28,7 +30,7 @@
             @else
                 <ul class="category-grid">
                     @foreach ($categories as $category)
-                        <li><a href="{{ route('catalogue', ['category' => $category->slug]) }}">
+                        <li><a href="{{ route('categories.show', $category->slug) }}">
                             <strong>{{ $category->name }}</strong>
                             <span>{{ $category->products_count }} {{ Str::plural('product', $category->products_count) }}</span>
                         </a></li>

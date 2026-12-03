@@ -9,7 +9,7 @@
                 @if ($store?->logo_key)
                     <img src="{{ route('store-media.show', ['logo', $store->logo_key]) }}" width="120" height="45" alt="">
                 @else
-                    <span class="bottle-mark" aria-hidden="true"></span>
+                    @unless (app()->isProduction())<span class="bottle-mark" aria-hidden="true"></span>@endunless
                     @if ($store?->business_name)<span>{{ $business }}</span>@else<span>HALESHI<br>MART</span>@endif
                 @endif
             </a>
@@ -43,7 +43,7 @@
             @if ($store?->facebook_url || $store?->instagram_url || $store?->tiktok_url)
                 <nav aria-label="Social media">
                     @foreach (['facebook_url' => 'Facebook', 'instagram_url' => 'Instagram', 'tiktok_url' => 'TikTok'] as $field => $name)
-                        @if ($store->{$field})<a href="{{ $store->{$field} }}" rel="noopener noreferrer">{{ $name }}</a>@endif
+                        @if ($store->{$field} && \App\Services\StoreLinks::valid($field, $store->{$field}))<a href="{{ $store->{$field} }}" rel="noopener noreferrer">{{ $name }}</a>@endif
                     @endforeach
                 </nav>
             @endif

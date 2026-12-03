@@ -1,6 +1,6 @@
 Options -Indexes
 
-<FilesMatch "^\.">
+<FilesMatch "(?i)(^\.|\.(?:sql|sqlite3?|bak|backup|log|ini|zip|tar|tgz|gz|7z|phar|env)$)">
     Require all denied
 </FilesMatch>
 

@@ -121,9 +121,10 @@ class StorefrontTest extends TestCase
     {
         $this->bottle('demo-fixture', 'Sample bottle');
         $this->app->instance('env', 'production');
+        config(['app.url' => 'https://shop.example.test']);
 
-        $this->get('/catalogue')->assertDontSee('Sample bottle')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
-        $this->get('/catalogue/demo-fixture')->assertNotFound();
+        $this->get('https://shop.example.test/catalogue')->assertOk()->assertDontSee('Sample bottle')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+        $this->get('https://shop.example.test/catalogue/demo-fixture')->assertNotFound();
     }
 
     private function bottle(string $slug, string $name, string $brand = 'Sample brand', string $category = 'wine'): Product

@@ -41,8 +41,15 @@ class ProvisionAdministrator extends Command
             return self::FAILURE;
         }
 
+        if ($administrator && Hash::check($password, $administrator->password)) {
+            $this->error('Choose a different password from the current password.');
+
+            return self::FAILURE;
+        }
+
         $administrator ??= new Administrator(['email' => $email]);
         $administrator->password = Hash::make($password);
+        $administrator->production_provisioned = app()->isProduction();
         $administrator->save();
 
         $this->info('Administrator saved.');

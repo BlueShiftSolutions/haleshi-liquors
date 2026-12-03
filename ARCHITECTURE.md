@@ -58,7 +58,7 @@ Uploaded bytes are stored as private WebP. If the transaction fails, cleanup del
 
 | Item | Requirement |
 | --- | --- |
-| PHP | PHP 8.3+ in a supported release, preferably 8.4 or newer. Enable Ctype, cURL, DOM, Fileinfo, Filter, Hash, Mbstring, OpenSSL, PCRE, PDO, PDO MySQL, Session, Tokenizer, XML and GD with JPEG, PNG and WebP decode/encode. |
+| PHP | PHP 8.3+ in a supported release, preferably 8.4 or newer. Enable Ctype, cURL, DOM, Fileinfo, Filter, Hash, Mbstring, OpenSSL, PCRE, PDO, PDO MySQL, Session, Tokenizer, XML, XMLWriter and GD with JPEG, PNG and WebP decode/encode. |
 | Database | MySQL 8.4 LTS or MariaDB 10.11 LTS or a newer supported release, with InnoDB, strict SQL mode, enforced CHECK constraints, FULLTEXT indexes and utf8mb4. |
 | Memory and upload | PHP `memory_limit` at least 128 MiB, preferably 256 MiB. Set `upload_max_filesize=6M`, `post_max_size=8M` or higher, and permit at least 8 MiB at the web server. The app enforces a 5 MiB per-image limit. |
 | Storage | Budget at least 1 GB initially for a small catalogue, dependencies, logs and working headroom. Size the plan and inode allowance to the real image count. Include space for an update and keep durable backup copies off-host. |
@@ -67,6 +67,12 @@ Uploaded bytes are stored as private WebP. If the transaction fails, cleanup del
 | Build tools | Composer 2 on the build machine and Node.js 24 to compile Tailwind. Upload prepared `vendor/` and `public/assets/` where server tooling is unavailable. |
 
 [Laravel PHP requirements](https://laravel.com/docs/13.x/deployment#server-requirements) · [MariaDB release maintenance](https://mariadb.org/about/#mariadb-server-long-term-release-maintenance-periods) · [cPanel PHP selection](https://docs.cpanel.net/cpanel/software/multiphp-manager-for-cpanel/)
+
+## Production release gates
+
+Production requires the configured HTTPS origin, disables debug rendering, encrypts file-backed sessions and requires a production-provisioned administrator. Public product queries require explicit approval in addition to publication. Generated fixture media stays out of the package, and public business details and LocalBusiness markup require a separate verification flag. Indexing requires production mode, verified business details and explicit indexing approval.
+
+The canonical origin comes from APP_URL. Category paths have their own canonical URLs, variant URLs point to the corresponding product, and the XML sitemap includes only current public catalogue URLs. The draft privacy page and search/price filter results carry noindex. The sitemap remains privately inspectable when indexing is disabled. See the [release instructions](docs/DEPLOYMENT.md) for the hardened packaging workflow and [developer maintenance](docs/MAINTENANCE.md) for release approval and recovery.
 
 ## Deployment procedure
 

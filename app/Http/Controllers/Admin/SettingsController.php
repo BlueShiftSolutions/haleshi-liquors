@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\StoreSetting;
 use App\Services\ProductImageUpload;
+use App\Services\SitePublication;
+use App\Services\StoreLinks;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -17,12 +19,6 @@ use Throwable;
 
 class SettingsController
 {
-    private const SOCIAL_HOSTS = [
-        'facebook_url' => ['facebook.com', 'www.facebook.com', 'm.facebook.com'],
-        'instagram_url' => ['instagram.com', 'www.instagram.com'],
-        'tiktok_url' => ['tiktok.com', 'www.tiktok.com'],
-    ];
-
     public function edit(): View
     {
         return view('admin.settings', ['store' => StoreSetting::with('hours')->find(1) ?? new StoreSetting]);
@@ -52,18 +48,14 @@ class SettingsController
             'hours.*.closes_at' => 'required|date_format:H:i',
             'hours.*.closes_next_day' => 'sometimes|boolean',
         ]);
-        foreach (self::SOCIAL_HOSTS as $field => $allowed) {
-            if (isset($data[$field])) {
-                $url = parse_url($data[$field]);
-                if (! in_array(strtolower($url['host'] ?? ''), $allowed, true)
-                    || isset($url['user']) || isset($url['pass']) || isset($url['port'])) {
-                    throw ValidationException::withMessages([$field => 'Enter an HTTPS link on the selected social platform.']);
-                }
+        foreach (array_keys(StoreLinks::HOSTS) as $field) {
+            if (isset($data[$field]) && ! StoreLinks::valid($field, $data[$field])) {
+                throw ValidationException::withMessages([$field => 'Enter an HTTPS link on the selected social platform.']);
             }
         }
         $hours = $this->validatedHours($data['hours'] ?? []);
 
-        $fields = Arr::only($data, ['business_name', 'description', 'address', 'phone', 'email', 'maps_place_id', ...array_keys(self::SOCIAL_HOSTS)]);
+        $fields = Arr::only($data, ['business_name', 'description', 'address', 'phone', 'email', 'maps_place_id', ...array_keys(StoreLinks::HOSTS)]);
         $newKeys = [];
         try {
             foreach (['logo', 'hero'] as $slot) {
@@ -106,7 +98,7 @@ class SettingsController
 
     public function image(string $slot, string $key): StreamedResponse
     {
-        abort_unless(in_array($slot, ['logo', 'hero'], true) && Str::isUuid($key), 404);
+        abort_unless(SitePublication::showStoreDetails() && in_array($slot, ['logo', 'hero'], true) && Str::isUuid($key), 404);
         $active = StoreSetting::query()->whereKey(1)->value($slot.'_key');
         $path = self::path($key);
         abort_unless($active === $key && Storage::disk('local')->exists($path), 404);

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\SitePublication;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -22,7 +23,8 @@ class SecurityHeaders
             $headers->set('Strict-Transport-Security', 'max-age=31536000');
         }
 
-        if (! app()->isProduction() || ! config('site.indexable') || $request->is('admin', 'admin/*')) {
+        if (! SitePublication::indexingEnabled() || $request->is('admin', 'admin/*', 'privacy')
+            || SitePublication::isFilteredCatalogue($request) || $response->getStatusCode() >= 400) {
             $headers->set('X-Robots-Tag', 'noindex, nofollow');
         }
 

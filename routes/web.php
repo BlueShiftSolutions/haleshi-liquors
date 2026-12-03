@@ -7,21 +7,20 @@ use App\Http\Controllers\Admin\PasswordController;
 use App\Http\Controllers\Admin\ProductsController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\AdminSessionController;
+use App\Http\Controllers\IndexingController;
 use App\Http\Controllers\ProductImageController;
 use App\Http\Controllers\StorefrontController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [StorefrontController::class, 'home'])->name('home');
 Route::get('/catalogue', [StorefrontController::class, 'catalogue'])->name('catalogue');
+Route::get('/catalogue/category/{slug}', [StorefrontController::class, 'category'])->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')->name('categories.show');
 Route::get('/catalogue/{slug}', [StorefrontController::class, 'product'])->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')->name('products.show');
 Route::get('/about', [StorefrontController::class, 'information'])->defaults('page', 'about')->name('about');
 Route::get('/contact', [StorefrontController::class, 'information'])->defaults('page', 'contact')->name('contact');
 Route::view('/privacy', 'privacy')->name('privacy');
-Route::get('/robots.txt', function () {
-    $indexable = app()->isProduction() && config('site.indexable');
-
-    return response("User-agent: *\nDisallow: ".($indexable ? '/admin/' : '/')."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
-});
+Route::get('/robots.txt', [IndexingController::class, 'robots'])->name('robots');
+Route::get('/sitemap.xml', [IndexingController::class, 'sitemap'])->name('sitemap');
 Route::get('/media/{key}', [ProductImageController::class, 'show'])->whereUuid('key')->name('product-images.show');
 Route::get('/store-media/{slot}/{key}', [SettingsController::class, 'image'])
     ->whereIn('slot', ['logo', 'hero'])->whereUuid('key')->name('store-media.show');
@@ -32,7 +31,7 @@ Route::prefix('admin')->group(function (): void {
         Route::post('/login', [AdminSessionController::class, 'store'])->middleware('throttle:admin-login')->name('admin.login.store');
     });
 
-    Route::middleware(['auth', 'auth.session'])->name('admin.')->group(function (): void {
+    Route::middleware(['auth', 'auth.session', 'can:access-admin'])->name('admin.')->group(function (): void {
         Route::get('/', DashboardController::class)->name('home');
         Route::post('/logout', [AdminSessionController::class, 'destroy'])->name('logout');
         Route::resource('products', ProductsController::class)->except(['show', 'destroy', 'store']);

@@ -41,6 +41,8 @@ class SeedStorefrontPreview extends Command
                     'published_at' => now(),
                 ]);
 
+                $product->forceFill(['is_preview' => true])->save();
+
                 foreach ($sizes as $sizeIndex => $size) {
                     $product->variants()->firstOrCreate(['volume_ml' => $size], [
                         'price_npr' => (string) ($price + $index * 35 + $sizeIndex * intdiv($price, 2)),

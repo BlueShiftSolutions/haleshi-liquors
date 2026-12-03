@@ -8,6 +8,7 @@
         "ext-fileinfo": "*",
         "ext-gd": "*",
         "ext-pdo_mysql": "*",
+        "ext-xmlwriter": "*",
         "laravel/framework": "^13.17"
     },
     "require-dev": {

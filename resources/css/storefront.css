@@ -132,3 +132,4 @@ input, select { padding: .58rem .7rem; border: 1px solid #9f918e; background: wh
 .filter-actions .text-link { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .brand-custom { background: transparent; padding: 0; }
 .brand-custom img { display: block; width: 7.5rem; height: 2.8rem; object-fit: contain; }
+.hero.hero-text-only { grid-template-columns: minmax(0, 1fr); }

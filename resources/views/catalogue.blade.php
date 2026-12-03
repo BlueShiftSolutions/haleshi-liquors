@@ -5,7 +5,7 @@
 
 @section('content')
     <div class="shell page-section">
-        <h1 class="catalogue-title">Product catalogue</h1>
+        <h1 class="catalogue-title">{{ $categoryPage?->name ?? 'Product catalogue' }}</h1>
         <p class="page-intro">Browse bottles by category, brand and price.</p>
 
         <form role="search" method="get" action="{{ route('catalogue') }}" class="filters">
@@ -31,7 +31,7 @@
                 <div class="filter-actions">
                     <button class="button" type="submit">Apply filters</button>
                     @if ($filters || $filterErrors->any())
-                        <a class="text-link" href="{{ route('catalogue') }}">Clear filters</a>
+                        <a class="text-link" href="{{ $categoryPage ? route('categories.show', $categoryPage->slug) : route('catalogue') }}">Clear filters</a>
                     @endif
                 </div>
             </div>

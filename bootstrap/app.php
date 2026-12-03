@@ -1,8 +1,11 @@
 <?php
 
+use App\Http\Middleware\ProductionOrigin;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Support\Facades\Log;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -10,10 +13,20 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->append(SecurityHeaders::class);
+        $middleware->append([SecurityHeaders::class, ProductionOrigin::class]);
         $middleware->trimStrings(except: ['variants.*.price_npr']);
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('admin.home'));
     })
-    ->withExceptions()
+    ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->report(function (Throwable $failure): ?bool {
+            if (! app()->isProduction()) {
+                return null;
+            }
+
+            Log::error('Application error', ['type' => $failure::class, 'code' => (int) $failure->getCode()]);
+
+            return false;
+        });
+    })
     ->create();
