@@ -114,5 +114,5 @@ if ($response.StatusCode -ne 200 -or $response.Headers['X-Robots-Tag'] -notmatch
     throw "Local preview did not return the expected HTTP 200 and noindex header. Check $logs."
 }
 
-Write-Host "Haleshi Mart is ready at $url"
+Write-Host "Haleshi Liquors is ready at $url"
 if (-not $NoBrowser) { Start-Process $url }

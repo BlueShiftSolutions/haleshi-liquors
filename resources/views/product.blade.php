@@ -1,8 +1,8 @@
 @extends('storefront')
 
-@section('title'){{ $product->name }} | Haleshi Mart
+@section('title'){{ $product->name }} | Haleshi Liquors
 @endsection
-@section('description')View bottle sizes, prices and availability for {{ $product->name }} at Haleshi Mart.
+@section('description')View bottle sizes, prices and availability for {{ $product->name }} at Haleshi Liquors.
 @endsection
 
 @section('content')

@@ -1,4 +1,4 @@
-# Haleshi Mart
+# Haleshi Liquors
 
 English-language storefront and in-store catalogue for a bottle shop in Nepal. The Laravel catalogue and administration application is prepared for a private shared-hosting release. Public launch awaits approval. The previous implementation is preserved on `archive/milestone-1-nextjs`.
 

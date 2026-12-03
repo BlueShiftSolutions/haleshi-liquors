@@ -17,6 +17,22 @@ class ProductionReadinessTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_default_brand_is_consistent_in_the_storefront_admin_and_verified_metadata(): void
+    {
+        DB::table('store_settings')->insert(['id' => 1, 'address' => 'Review address']);
+        $this->assertDatabaseHas('store_settings', ['id' => 1, 'business_name' => 'Haleshi Liquors']);
+        $this->get('/')->assertOk()->assertSee('HALESHI<br>LIQUORS', false)
+            ->assertSee('property="og:site_name" content="Haleshi Liquors"', false)
+            ->assertSee('Haleshi Liquors home');
+        $this->get('/admin/login')->assertOk()->assertSee('Haleshi Liquors');
+
+        $this->production();
+        config(['site.business_verified' => true]);
+        $this->get('https://shop.example.test/')->assertOk()
+            ->assertSee('"name":"Haleshi Liquors"', false)
+            ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+    }
+
     public function test_canonical_and_open_graph_metadata_use_configured_origin_and_escape_text(): void
     {
         config(['app.url' => 'https://catalogue.example.test']);
@@ -27,7 +43,7 @@ class ProductionReadinessTest extends TestCase
 
         $this->get('http://untrusted.example.test/catalogue/bottle?size=375')
             ->assertOk()
-            ->assertSee('<title>Example &quot; &lt;Bottle&gt; by Test Brand | Haleshi Mart</title>', false)
+            ->assertSee('<title>Example &quot; &lt;Bottle&gt; by Test Brand | Haleshi Liquors</title>', false)
             ->assertSee('content="Clean &amp; clear"', false)
             ->assertSee('rel="canonical" href="https://catalogue.example.test/catalogue/bottle"', false)
             ->assertSee('property="og:url" content="https://catalogue.example.test/catalogue/bottle"', false)

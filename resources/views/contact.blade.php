@@ -1,12 +1,12 @@
 @extends('storefront')
 
-@section('title', 'Contact and location | Haleshi Mart')
-@section('description', 'Find Haleshi Mart store hours, contact information and directions.')
+@section('title', 'Contact and location | Haleshi Liquors')
+@section('description', 'Find Haleshi Liquors store hours, contact information and directions.')
 
 @section('content')
     <div class="shell page-section">
         <h1>Contact and location</h1>
-        <p class="page-intro">Store hours, address and directions for your visit.</p>
+        <p class="page-intro">Store hours, address and directions for your visit to {{ $store?->business_name ?: 'Haleshi Liquors' }}.</p>
 
         <div class="visit-panel contact-panel">
             <div>

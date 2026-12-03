@@ -1,6 +1,6 @@
 @extends('layout')
 
-@section('title')@yield('heading') | Haleshi Mart Admin @endsection
+@section('title')@yield('heading') | Haleshi Liquors Admin @endsection
 
 @section('body')
     <a class="skip-link" href="#admin-main">Skip to content</a>
@@ -8,7 +8,7 @@
         <aside class="admin-sidebar">
             <a class="admin-brand" href="{{ route('admin.home') }}">
                 <span class="bottle-mark" aria-hidden="true"></span>
-                <span>Haleshi Mart<small>Administration</small></span>
+                <span>Haleshi Liquors<small>Administration</small></span>
             </a>
             <nav aria-label="Administration">
                 @foreach ([

@@ -99,7 +99,7 @@ class FoundationTest extends TestCase
 
     public function test_preview_and_protected_routes(): void
     {
-        $this->get('/')->assertOk()->assertSee('Haleshi Mart')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+        $this->get('/')->assertOk()->assertSee('Haleshi Liquors')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
         $this->get('/robots.txt')->assertOk()->assertSee('Disallow: /');
         $this->get('/not-a-route')->assertNotFound();
         $this->get('/register')->assertNotFound();

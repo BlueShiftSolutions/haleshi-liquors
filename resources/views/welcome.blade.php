@@ -6,7 +6,7 @@
             @include('partials.side-slides')
             <div class="hero-content">
                 <h1 id="hero-title">Your local<br> bottle shop.</h1>
-                <p>Explore the {{ $store?->business_name ?: 'Haleshi Mart' }} catalogue, compare bottle sizes and check availability before you visit.</p>
+                <p>Explore the {{ $store?->business_name ?: 'Haleshi Liquors' }} catalogue, compare bottle sizes and check availability before you visit.</p>
                 @include('partials.search')
                 <a class="text-link" href="{{ route('catalogue') }}">Explore the full catalogue</a>
             </div>
@@ -50,7 +50,7 @@
 
         <section class="section visit-panel" aria-labelledby="visit-title">
             <div>
-                <h2 id="visit-title">Visit {{ $store?->business_name ?: 'Haleshi Mart' }}</h2>
+                <h2 id="visit-title">Visit {{ $store?->business_name ?: 'Haleshi Liquors' }}</h2>
                 <p>{{ $store?->description ?: 'Find store hours and contact information before planning your visit.' }}</p>
                 @include('partials.store-details')
                 <a class="text-link" href="{{ route('contact') }}">Contact and location</a>

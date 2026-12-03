@@ -1,4 +1,4 @@
-# Haleshi Mart project specification
+# Haleshi Liquors project specification
 
 ## Objective and scope
 
@@ -17,7 +17,7 @@ Checkout, payments, delivery, customer registration, accounting and POS are outs
 
 ## Brand and content
 
-Use white, deep red and dark typography, generous spacing and restrained motion. The logo brief calls for white lettering and a minimal bottle symbol on red. Use approved product photography and verified client details. Label prototype content as development fixtures. The preferred domain is `haleshimart.com.np`, pending ownership and registration.
+Use white, deep red and dark typography, generous spacing and restrained motion. The logo brief calls for white lettering and a minimal bottle symbol on red. Use approved product photography and verified client details. Label prototype content as development fixtures. The preferred domain is `haleshiliquors.com.np`, pending ownership and registration.
 
 ## Delivery
 

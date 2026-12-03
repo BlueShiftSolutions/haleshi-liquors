@@ -10,5 +10,5 @@ return [
         ],
         'array' => ['driver' => 'array', 'serialize' => false],
     ],
-    'prefix' => env('CACHE_PREFIX', 'haleshi_mart_cache'),
+    'prefix' => env('CACHE_PREFIX', 'haleshi_liquors_cache'),
 ];

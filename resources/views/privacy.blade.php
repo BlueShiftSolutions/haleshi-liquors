@@ -1,12 +1,12 @@
 @extends('storefront')
 
-@section('title', 'Privacy policy draft | Haleshi Mart')
-@section('description', 'Draft privacy information for the Haleshi Mart catalogue website.')
+@section('title', 'Privacy policy draft | Haleshi Liquors')
+@section('description', 'Draft privacy information for the Haleshi Liquors catalogue website.')
 
 @section('content')
     <article class="shell page-section prose-page">
         <h1>Privacy policy draft</h1>
-        <p class="page-intro">This draft describes how the current catalogue preview handles information. The store must confirm the final policy before launch.</p>
+        <p class="page-intro">This draft describes how the Haleshi Liquors catalogue preview handles information. The store must confirm the final policy before launch.</p>
         <section>
             <h2>Catalogue searches</h2>
             <p>Search terms and filters are sent to the server to display matching products. They can appear in the address bar, browser history and routine server logs. Avoid entering personal information into catalogue search.</p>

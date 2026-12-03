@@ -4,13 +4,13 @@
     <a class="skip-link" href="#main-content">Skip to content</a>
     <header class="site-header">
         <div class="shell header-row">
-            @php($business = $store?->business_name ?: 'Haleshi Mart')
+            @php($business = $store?->business_name ?: 'Haleshi Liquors')
             <a @class(['brand', 'brand-custom' => $store?->logo_key]) href="{{ route('home') }}" aria-label="{{ $business }} home">
                 @if ($store?->logo_key)
                     <img src="{{ route('store-media.show', ['logo', $store->logo_key]) }}" width="120" height="45" alt="">
                 @else
-                    @unless (app()->isProduction())<span class="bottle-mark" aria-hidden="true"></span>@endunless
-                    @if ($store?->business_name)<span>{{ $business }}</span>@else<span>HALESHI<br>MART</span>@endif
+                    <span class="bottle-mark" aria-hidden="true"></span>
+                    @if ($business === 'Haleshi Liquors')<span>HALESHI<br>LIQUORS</span>@else<span>{{ $business }}</span>@endif
                 @endif
             </a>
             <nav class="desktop-nav" aria-label="Main navigation">

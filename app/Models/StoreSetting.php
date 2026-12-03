@@ -9,7 +9,7 @@ class StoreSetting extends Model
 {
     public $incrementing = false;
 
-    protected $attributes = ['id' => 1];
+    protected $attributes = ['id' => 1, 'business_name' => 'Haleshi Liquors'];
 
     protected $fillable = ['description', 'address', 'phone', 'email', 'maps_place_id', 'business_name', 'facebook_url', 'instagram_url', 'tiktok_url'];
 

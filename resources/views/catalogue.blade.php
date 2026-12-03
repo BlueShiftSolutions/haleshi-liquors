@@ -1,7 +1,7 @@
 @extends('storefront')
 
-@section('title', 'Product catalogue | Haleshi Mart')
-@section('description', 'Search the Haleshi Mart catalogue and filter by category and bottle price.')
+@section('title', 'Product catalogue | Haleshi Liquors')
+@section('description', 'Search the Haleshi Liquors catalogue and filter by category and bottle price.')
 
 @section('content')
     <div class="shell page-section">

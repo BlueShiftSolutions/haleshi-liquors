@@ -19,7 +19,7 @@ $output = [IO.Directory]::CreateDirectory($OutputDirectory).FullName
 $scratch = Join-Path ([IO.Path]::GetTempPath()) ('hm-release-' + [Guid]::NewGuid().ToString('N'))
 $source = Join-Path $scratch 'source'
 $release = Join-Path $scratch 'release'
-$zip = Join-Path $output ('haleshi-mart-' + $commit.Substring(0, 7) + '.zip')
+$zip = Join-Path $output ('haleshi-liquors-' + $commit.Substring(0, 7) + '.zip')
 if (Test-Path -LiteralPath $zip) { throw "Release already exists: $zip" }
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem

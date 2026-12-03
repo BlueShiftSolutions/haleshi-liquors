@@ -12,7 +12,7 @@ class StorefrontMetadata
     {
         $route = $request->route()?->getName();
         $store = $data['store'] ?? null;
-        $brand = $store?->business_name ?: 'Haleshi Mart';
+        $brand = $store?->business_name ?: 'Haleshi Liquors';
         $description = null;
         $product = $data['product'] ?? null;
         $category = $data['seoCategory'] ?? null;

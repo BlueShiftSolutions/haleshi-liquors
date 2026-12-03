@@ -5,7 +5,7 @@ use Illuminate\Http\Request;
 
 define('LARAVEL_START', microtime(true));
 
-$appRoot = dirname(__DIR__).'/haleshi-mart';
+$appRoot = dirname(__DIR__).'/haleshi-liquors';
 
 if (file_exists($maintenance = $appRoot.'/storage/framework/maintenance.php')) {
     require $maintenance;

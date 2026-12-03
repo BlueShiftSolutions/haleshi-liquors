@@ -1,6 +1,6 @@
 @extends('storefront')
 
-@section('title', 'Page not found | Haleshi Mart')
+@section('title', 'Page not found | Haleshi Liquors')
 
 @section('content')
     <div class="shell page-section prose-page">

@@ -1,5 +1,5 @@
 
-# Shop owner guide
+# Haleshi Liquors owner guide
 
 ## Sign in
 

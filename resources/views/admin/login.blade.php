@@ -1,8 +1,9 @@
 @extends('layout')
 
-@section('title', 'Administrator sign in | Haleshi Mart')
+@section('title', 'Administrator sign in | Haleshi Liquors')
 
 @section('content')
+    <p class="mb-2 font-semibold text-brand">Haleshi Liquors</p>
     <h1 class="text-3xl font-semibold text-brand">Administrator sign in</h1>
 
     @if ($errors->any())
