@@ -44,7 +44,7 @@ input, select { padding: .58rem .7rem; border: 1px solid #9f918e; background: wh
 .category-grid span, .card-meta { color: var(--color-muted); font-size: .88rem; }
 .product-card { height: 100%; border: 1px solid var(--color-line); }
 .product-card:hover, .product-card:focus-within { border-color: #ba999d; background: #fdf9f8; }
-.card-media { display: grid; place-items: center; aspect-ratio: 4 / 3; background: #e8e1e0; color: var(--color-muted); overflow: hidden; }
+.card-media { display: grid; place-items: center; aspect-ratio: 4 / 3; background: #ffffff; color: var(--color-muted); overflow: hidden; }
 .card-media img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .card-media .bottle-mark { width: 2.5rem; height: 3.3rem; }
 .card-copy { padding: clamp(.65rem, 1.7vw, 1rem); overflow-wrap: anywhere; }
@@ -93,7 +93,7 @@ input, select { padding: .58rem .7rem; border: 1px solid #9f918e; background: wh
 .product-detail h1 { margin-top: .4rem; overflow-wrap: anywhere; }
 .gallery { display: grid; gap: .7rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .gallery > :first-child { grid-column: 1 / -1; }
-.gallery img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; background: #e8e1e0; }
+.gallery img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; background: #ffffff; }
 .variant-panel { margin: 1.2rem 0; padding: 1.15rem; background: var(--color-canvas); border: 1px solid var(--color-line); }
 .variant-panel h2 { font: 700 1rem var(--font-sans); letter-spacing: 0; }
 .variant-panel .price { font-size: 1.45rem; margin-top: .8rem; }
