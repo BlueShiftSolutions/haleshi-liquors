@@ -1,6 +1,8 @@
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
-for (const panel of document.querySelectorAll("[data-side-slideshow]")) {
+const panels = document.querySelectorAll("[data-side-slideshow]");
+
+for (const panel of panels) {
   const slides = [...panel.querySelectorAll("template")].map((item) => item.dataset);
   const control = panel.querySelector("[data-slideshow-control]");
   let current = null;
@@ -83,4 +85,55 @@ for (const panel of document.querySelectorAll("[data-side-slideshow]")) {
     sync();
   });
   sync();
+}
+
+if (panels.length) {
+  const main = panels[0].parentElement;
+  let frame = null;
+  let opacity = 1;
+
+  function setOpacity(value) {
+    if (value === opacity) return;
+    main.style.setProperty("--side-slideshow-opacity", value);
+    main.classList.toggle("side-slides-transparent", value === 0);
+    opacity = value;
+  }
+
+  function updateFade() {
+    frame = null;
+    const scroll = Math.max(0, window.scrollY);
+    // Finish when the bottom of the main content reaches the viewport.
+    const end = main.getBoundingClientRect().bottom + scroll - window.innerHeight;
+    if (end <= 0) {
+      setOpacity(1);
+      return;
+    }
+
+    const distance = Math.min(240, window.innerHeight / 4, end / 2);
+    const remaining = Math.max(0, Math.min(1, (end - scroll) / distance));
+    setOpacity(remaining ** 2 * (3 - 2 * remaining));
+  }
+
+  function requestFade() {
+    if (frame === null) frame = requestAnimationFrame(updateFade);
+  }
+
+  function syncFade() {
+    if (!reduced.matches && panels[0].getClientRects().length) {
+      window.addEventListener("scroll", requestFade, { passive: true });
+      requestFade();
+    } else {
+      window.removeEventListener("scroll", requestFade);
+      if (frame !== null) cancelAnimationFrame(frame);
+      frame = null;
+      setOpacity(1);
+    }
+  }
+
+  const fadeLayout = new ResizeObserver(syncFade);
+  fadeLayout.observe(main);
+  fadeLayout.observe(panels[0]);
+  window.addEventListener("resize", syncFade);
+  reduced.addEventListener("change", syncFade);
+  syncFade();
 }
