@@ -109,3 +109,12 @@
 .product-delete-dialog::backdrop { background:#251219b8; }
 .product-delete-dialog p,.product-delete-dialog .admin-field { margin-block:.85rem; }
 [data-slide-preview] { object-fit:contain; }
+
+.admin-nav-group-label { padding: .5rem .7rem .25rem; color: #ead5d9; font-size: .83rem; font-weight: 650; }
+.admin-nav-group { display: grid; gap: .32rem; }
+.about-editor-section { margin: .75rem 1rem 1rem; min-width: 0; border: 1px solid var(--admin-line); }
+.about-editor-section legend { padding: 0 .45rem; margin-inline-start: .7rem; font-weight: 650; }
+@media (max-width: 820px) {
+  .admin-nav-group-label { padding-inline: .55rem; }
+  .admin-nav-group { display: flex; flex-wrap: wrap; gap: .2rem; }
+}

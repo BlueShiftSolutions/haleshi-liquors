@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "Noto Sans Devanagari";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/noto-sans-devanagari.woff2") format("woff2");
+  unicode-range: U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A;
+}
 
 :root { --serif: Georgia, "Times New Roman", serif; --gutter: clamp(1rem, 4vw, 3.5rem); }
 
@@ -187,4 +195,30 @@ input, select { padding: .58rem .7rem; border: 1px solid #9f918e; background: wh
 }
 @media (prefers-reduced-motion: reduce) {
   .side-slideshow > a { transition: none; }
+}
+
+.about-page, .about-editor-text { font-family: "Noto Sans Devanagari", var(--font-sans); overflow-wrap: anywhere; }
+.about-page h1, .about-page h2, .about-rich-text :is(h3,h4,h5,h6) { font-family: "Noto Sans Devanagari", var(--serif); color: #36171b; line-height: 1.22; }
+.about-intro { max-width: 55rem; }
+.about-intro :is(h1,p), .about-section h2, .about-visit :is(h2,p) { white-space: pre-line; }
+.about-page .page-intro { max-width: 68ch; }
+.about-section, .about-visit { margin-top: clamp(1.75rem, 4vw, 3.25rem); border-top: 1px solid var(--color-line); }
+.about-section { padding-top: clamp(1rem, 3vw, 2rem); }
+.about-section-copy { max-width: 68ch; }
+.about-section-image { display: block; width: 100%; max-width: 42rem; max-height: 28rem; height: auto; object-fit: contain; object-position: left center; }
+.about-rich-text { color: var(--color-muted); }
+.about-rich-text > * { margin-block: .75rem; }
+.about-rich-text :is(ul,ol) { padding-inline-start: 1.5rem; }
+.about-rich-text ul { list-style: disc; }
+.about-rich-text ol { list-style: decimal; }
+.about-rich-text a { color: var(--color-brand); text-decoration: underline; }
+.about-rich-text blockquote { border-inline-start: 3px solid var(--color-line); padding-inline-start: 1rem; }
+.about-rich-text pre { white-space: pre-wrap; }
+.about-visit { border-top: 3px solid var(--color-brand); }
+.about-visit .button { max-width: 100%; text-align: center; }
+@media (min-width: 800px) {
+  .about-section-with-image { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: clamp(1.25rem, 4vw, 3rem); align-items: start; }
+}
+@media (max-width: 799px) {
+  .about-section-copy + .about-section-image { margin-top: 1rem; }
 }

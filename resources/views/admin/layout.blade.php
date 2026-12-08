@@ -21,6 +21,13 @@
                 ] as [$route, $pattern, $label])
                     <a href="{{ route($route) }}" @if(request()->routeIs($pattern)) aria-current="page" @endif>{{ $label }}</a>
                 @endforeach
+                <span class="admin-nav-group-label" id="website-content-nav">Website Content</span>
+                <div class="admin-nav-group" role="group" aria-labelledby="website-content-nav">
+                    @if (\Illuminate\Support\Facades\Route::has('admin.homepage-content.edit'))
+                        <a href="{{ route('admin.homepage-content.edit') }}" @if(request()->routeIs('admin.homepage-content.*')) aria-current="page" @endif>Homepage Content</a>
+                    @endif
+                    <a href="{{ route('admin.about-page.edit') }}" @if(request()->routeIs('admin.about-page.*')) aria-current="page" @endif>About Page</a>
+                </div>
             </nav>
             <div class="admin-sidebar-end">
                 <a href="{{ route('home') }}">View storefront</a>

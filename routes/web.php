@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\AboutController;
+use App\Http\Controllers\Admin\AboutPageController;
 use App\Http\Controllers\Admin\CategoriesController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DeleteProductController;
@@ -19,7 +21,8 @@ Route::get('/', [StorefrontController::class, 'home'])->name('home');
 Route::get('/catalogue', [StorefrontController::class, 'catalogue'])->name('catalogue');
 Route::get('/catalogue/category/{slug}', [StorefrontController::class, 'category'])->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')->name('categories.show');
 Route::get('/catalogue/{slug}', [StorefrontController::class, 'product'])->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')->name('products.show');
-Route::get('/about', [StorefrontController::class, 'information'])->defaults('page', 'about')->name('about');
+Route::get('/about', [AboutController::class, 'show'])->name('about');
+Route::get('/about/media/{key}', [AboutController::class, 'media'])->whereUuid('key')->name('about.media');
 Route::get('/contact', [StorefrontController::class, 'information'])->defaults('page', 'contact')->name('contact');
 Route::view('/privacy', 'privacy')->name('privacy');
 Route::get('/robots.txt', [IndexingController::class, 'robots'])->name('robots');
@@ -59,6 +62,11 @@ Route::prefix('admin')->group(function (): void {
         Route::delete('/side-slides/{slide}', [SideSlidesController::class, 'destroy'])->name('slides.destroy');
         Route::resource('categories', CategoriesController::class)->except('show');
         Route::post('/categories/{category}/move', [CategoriesController::class, 'move'])->name('categories.move');
+        Route::get('/about-page', [AboutPageController::class, 'edit'])->name('about-page.edit');
+        Route::put('/about-page', [AboutPageController::class, 'save'])->middleware('throttle:admin-upload')->name('about-page.save');
+        Route::get('/about-page/preview', [AboutPageController::class, 'preview'])->name('about-page.preview');
+        Route::get('/about-page/media/{key}', [AboutPageController::class, 'media'])->whereUuid('key')->name('about-page.media');
+        Route::post('/about-page/publish', [AboutPageController::class, 'publish'])->name('about-page.publish');
         Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [SettingsController::class, 'update'])->middleware('throttle:admin-upload')->name('settings.update');
         Route::view('/password', 'admin.password')->name('password.edit');

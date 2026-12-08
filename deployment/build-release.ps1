@@ -49,7 +49,7 @@ try {
     # Copy only runtime paths from the clean export. The local database, uploads and .env are never read.
     $paths = @('app', 'artisan', 'bootstrap/app.php', 'bootstrap/providers.php', 'bootstrap/cache/.gitignore',
         'composer.json', 'composer.lock', 'config', 'database/migrations', 'resources/views', 'routes',
-        'vendor', 'public/.htaccess', 'public/index.php', 'public/favicon.png', 'public/assets', 'public/js',
+        'vendor', 'public/.htaccess', 'public/index.php', 'public/favicon.png', 'public/assets', 'public/js', 'public/fonts',
         'deployment/production.env.example', 'deployment/fixed-public-index.php.example',
         'docs/DEPLOYMENT.md', 'docs/OWNER_GUIDE.md', 'docs/MAINTENANCE.md')
 

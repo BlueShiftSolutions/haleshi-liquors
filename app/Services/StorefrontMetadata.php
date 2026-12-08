@@ -48,8 +48,8 @@ class StorefrontMetadata
                 }
                 break;
             case 'about':
-                $title = "About {$brand}";
-                $description = "Learn about {$brand} and find information for planning a store visit.";
+                $title = $data['content']['seo_title'];
+                $description = $data['content']['seo_description'];
                 break;
             case 'contact':
                 $title = "Contact and location | {$brand}";
