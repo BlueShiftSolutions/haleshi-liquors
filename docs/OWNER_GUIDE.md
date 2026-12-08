@@ -32,7 +32,7 @@ Use **Store settings → Opening hours** to add a day and opening and closing ti
 - **Archive product** removes it from the storefront and keeps the record and photos. To recover it, filter Products by **Archived** and select **Restore as draft**.
 - Historical URLs redirect only while the product is publicly available. Editing a product name keeps its current URL.
 
-## Manage homepage side slideshows
+## Manage side slideshows
 
 Open **Side Slideshows** and choose **Left slideshow** or **Right slideshow**. Search by product name or brand, select a product, and choose a portrait JPEG, PNG or WebP. Check the preview before saving. Use a tall photo with room around the subject for the 2:5 crop.
 

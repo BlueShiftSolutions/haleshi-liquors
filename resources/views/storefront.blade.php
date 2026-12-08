@@ -26,7 +26,10 @@
         @endif
     </header>
     <main id="main-content" tabindex="-1">
-        @yield('content')
+        <div class="storefront-content">
+            @yield('content')
+        </div>
+        @include('partials.side-slides')
     </main>
     <footer class="site-footer">
         <div class="shell footer-row">

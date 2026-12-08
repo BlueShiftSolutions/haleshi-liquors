@@ -1,7 +1,7 @@
 @extends('admin.layout')
 
 @section('heading', 'Side Slideshows')
-@section('intro', 'Manage the portrait photos beside the desktop homepage hero.')
+@section('intro', 'Manage the portrait photos beside the desktop homepage and catalogue.')
 
 @section('admin-content')
     @if (app()->environment('local') && \App\Services\SideSlideVisibility::allows(request()))

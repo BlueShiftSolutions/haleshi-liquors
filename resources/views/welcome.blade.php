@@ -1,8 +1,7 @@
 @extends('storefront')
 
 @section('content')
-    <div class="shell homepage-hero">
-        @include('partials.side-slides')
+    <div class="shell">
         <section @class(['hero', 'hero-text-only' => app()->isProduction() && ! $store?->hero_key]) aria-labelledby="hero-title">
             <div class="hero-content">
                 <h1 id="hero-title">Your local<br> bottle shop.</h1>
@@ -23,9 +22,7 @@
             </div>
             @endif
         </section>
-    </div>
 
-    <div class="shell">
         <section class="section" aria-labelledby="categories-title">
             <div class="section-heading"><h2 id="categories-title">Browse by category</h2></div>
             @if ($categories->isEmpty())

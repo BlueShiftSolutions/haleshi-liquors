@@ -12,6 +12,7 @@ use Brick\Math\BigDecimal;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
@@ -25,9 +26,7 @@ class StorefrontController
                 ->has('products', '>', 0, 'and', fn ($query) => $query->published())->ordered()->get(),
             'products' => $this->cards()->where('is_featured', true)->latest('published_at')->orderBy('id')->limit(4)->get(),
             'store' => $this->store(),
-            'sideSlides' => SideSlideVisibility::allows($request)
-                ? SideSlide::query()->eligible()->with('product:id,name,slug')->orderBy('position')->orderBy('id')->get()->groupBy('side')
-                : null,
+            'sideSlides' => $this->sideSlides($request),
         ]);
     }
 
@@ -98,6 +97,7 @@ class StorefrontController
             'seoCategory' => $category ?? $categories->firstWhere('slug', $filters['category'] ?? null),
             'filters' => $input,
             'filterErrors' => $errors,
+            'sideSlides' => $this->sideSlides($request),
         ]);
     }
 
@@ -135,6 +135,13 @@ class StorefrontController
     public function information(string $page): View
     {
         return view($page, ['store' => $this->store()]);
+    }
+
+    private function sideSlides(Request $request): ?Collection
+    {
+        return SideSlideVisibility::allows($request)
+            ? SideSlide::query()->eligible()->with('product:id,name,slug')->orderBy('position')->orderBy('id')->get()->groupBy('side')
+            : null;
     }
 
     private function cards(?callable $priced = null): Builder

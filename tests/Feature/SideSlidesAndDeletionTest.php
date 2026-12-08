@@ -40,6 +40,8 @@ class SideSlidesAndDeletionTest extends TestCase
         $this->get('/')->assertSeeInOrder([$next->object_key, $left->object_key]);
         $this->put(route('admin.slides.toggle', 'right'), ['enabled' => 1])->assertRedirect();
         $this->get('/')->assertSee($right->object_key);
+        $this->get(route('catalogue'))->assertSeeInOrder([$next->object_key, $left->object_key, $right->object_key]);
+        $this->get(route('categories.show', $first->category->slug))->assertSee($right->object_key);
 
         $this->put(route('admin.slides.update', $next), ['enabled' => 0, 'product_id' => $second->id])->assertRedirect();
         $this->get('/')->assertDontSee($next->object_key)->assertDontSee('data-slideshow-control', false);
@@ -64,11 +66,13 @@ class SideSlidesAndDeletionTest extends TestCase
         $local = ['HTTP_HOST' => '127.0.0.1', 'REMOTE_ADDR' => '127.0.0.1'];
         config(['app.url' => 'https://127.0.0.1']);
         $this->get('https://127.0.0.1/')->assertOk()->assertDontSee($slide->object_key);
+        $this->get('https://127.0.0.1/catalogue')->assertOk()->assertDontSee($slide->object_key);
         $this->get('https://127.0.0.1'.$media)->assertNotFound();
 
         $this->app->instance('env', 'local');
         config(['app.url' => 'http://127.0.0.1']);
         $this->call('GET', '/', server: $local)->assertSee($slide->object_key);
+        $this->call('GET', '/catalogue', server: $local)->assertSee($slide->object_key);
         $this->call('GET', $media, server: $local)->assertOk();
         $this->get('http://example.test/')->assertDontSee($slide->object_key);
         $this->get('http://example.test'.$media)->assertNotFound();
