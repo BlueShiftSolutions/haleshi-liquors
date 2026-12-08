@@ -138,14 +138,23 @@ input, select { padding: .58rem .7rem; border: 1px solid #9f918e; background: wh
 .side-slideshow { display: none; }
 @media (min-width: 1280px) {
   #main-content:has(> .side-slideshow) {
-    --side-width: clamp(5.5rem, calc((100% - 73rem) / 2), 11.2rem);
+    --panel-gap: 1rem;
     --sticky-inset: 1rem;
+    --panel-start-gap: 2.25rem;
+    --header-space: 5.5rem;
+    --preferred-content-width: clamp(62.5rem, 76vw, 75rem);
+    --side-width: max(0px, min(
+      17.5rem,
+      calc((100% - var(--preferred-content-width) - 2 * var(--panel-gap)) / 2),
+      calc((100dvh - var(--header-space) - var(--panel-start-gap) - var(--sticky-inset)) * .4)
+    ));
     display: grid;
     grid-template-columns: var(--side-width) minmax(0, 75rem) var(--side-width);
     justify-content: center;
-    column-gap: 1rem;
-    padding-inline: 1.5rem;
+    column-gap: var(--panel-gap);
+    padding-inline: 1rem;
   }
+  .site-header:has(.preview-note) + #main-content { --header-space: 7.75rem; }
   #main-content:has(> .side-slideshow) > .storefront-content {
     display: flow-root;
     grid-area: 1 / 2;
@@ -156,8 +165,8 @@ input, select { padding: .58rem .7rem; border: 1px solid #9f918e; background: wh
     position: sticky;
     top: var(--sticky-inset);
     align-self: start;
-    margin-top: clamp(1rem, 3vw, 2.25rem);
-    width: min(100%, calc((100dvh - 2 * var(--sticky-inset)) * .4));
+    margin-top: var(--panel-start-gap);
+    width: 100%;
     aspect-ratio: 2 / 5;
     isolation: isolate;
     overflow: hidden;
