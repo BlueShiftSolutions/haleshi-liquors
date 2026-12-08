@@ -51,6 +51,37 @@ class SideSlidesAndDeletionTest extends TestCase
         $this->get(route('side-media.show', $right->object_key))->assertNotFound();
     }
 
+    public function test_local_preview_keeps_public_homepage_and_media_gated(): void
+    {
+        $this->signIn();
+        Storage::fake('local');
+        $slide = $this->slide($this->product('Preview bottle'), 'left');
+        $this->put(route('admin.slides.toggle', 'left'), ['enabled' => 1])->assertRedirect();
+        $media = route('side-media.show', $slide->object_key, false);
+        config(['site.side_slideshows' => false, 'site.side_slideshow_preview' => true]);
+        $this->app->instance('env', 'production');
+
+        $local = ['HTTP_HOST' => '127.0.0.1', 'REMOTE_ADDR' => '127.0.0.1'];
+        config(['app.url' => 'https://127.0.0.1']);
+        $this->get('https://127.0.0.1/')->assertOk()->assertDontSee($slide->object_key);
+        $this->get('https://127.0.0.1'.$media)->assertNotFound();
+
+        $this->app->instance('env', 'local');
+        config(['app.url' => 'http://127.0.0.1']);
+        $this->call('GET', '/', server: $local)->assertSee($slide->object_key);
+        $this->call('GET', $media, server: $local)->assertOk();
+        $this->get('http://example.test/')->assertDontSee($slide->object_key);
+        $this->get('http://example.test'.$media)->assertNotFound();
+
+        $remote = ['REMOTE_ADDR' => '192.0.2.1'] + $local;
+        $this->call('GET', '/', server: $remote)->assertDontSee($slide->object_key);
+        $this->call('GET', $media, server: $remote)->assertNotFound();
+
+        config(['site.side_slideshow_preview' => false]);
+        $this->call('GET', '/', server: $local)->assertDontSee($slide->object_key);
+        $this->call('GET', $media, server: $local)->assertNotFound();
+    }
+
     public function test_photo_validation_replacement_and_removal(): void
     {
         $this->signIn();

@@ -1,4 +1,3 @@
-const desktop = matchMedia("(min-width: 1536px)");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
 for (const panel of document.querySelectorAll("[data-side-slideshow]")) {
@@ -13,16 +12,20 @@ for (const panel of document.querySelectorAll("[data-side-slideshow]")) {
   let outgoing = null;
   let initialAttempts = 0;
 
+  function isVisible() {
+    return panel.getClientRects().length > 0;
+  }
+
   function schedule() {
     clearTimeout(timer);
-    if (desktop.matches && (current || initialAttempts < slides.length) && control && !reduced.matches && !paused && !hovered &&
+    if (isVisible() && (current || initialAttempts < slides.length) && control && !reduced.matches && !paused && !hovered &&
         !panel.contains(document.activeElement) && !document.hidden && !pending) {
       timer = setTimeout(() => show((index + 1) % slides.length), 5000);
     }
   }
 
   function show(next, manual = false) {
-    if (!desktop.matches || pending) return;
+    if (!isVisible() || pending) return;
     pending = true;
     const slide = slides[next];
     const photo = new Image(160, 400);
@@ -31,7 +34,7 @@ for (const panel of document.querySelectorAll("[data-side-slideshow]")) {
     photo.fetchPriority = "low";
     photo.src = slide.photo;
     photo.decode().then(() => {
-      if (!desktop.matches || (!manual && current && (reduced.matches || paused || hovered ||
+      if (!isVisible() || (!manual && current && (reduced.matches || paused || hovered ||
           panel.contains(document.activeElement) || document.hidden))) return;
       const link = document.createElement("a");
       link.href = slide.product;
@@ -63,7 +66,7 @@ for (const panel of document.querySelectorAll("[data-side-slideshow]")) {
     if (control) {
       control.textContent = reduced.matches ? "Next photo" : paused ? "Resume slideshow" : "Pause slideshow";
     }
-    if (desktop.matches && !current) show(index);
+    if (isVisible() && !current) show(index);
     schedule();
   }
 
@@ -72,7 +75,7 @@ for (const panel of document.querySelectorAll("[data-side-slideshow]")) {
   panel.addEventListener("focusin", schedule);
   panel.addEventListener("focusout", () => setTimeout(schedule, 0));
   document.addEventListener("visibilitychange", schedule);
-  desktop.addEventListener("change", sync);
+  new ResizeObserver(sync).observe(panel);
   reduced.addEventListener("change", sync);
   control?.addEventListener("click", () => {
     if (reduced.matches) show((index + 1) % slides.length, true);
