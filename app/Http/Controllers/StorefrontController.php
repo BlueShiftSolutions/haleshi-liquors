@@ -21,11 +21,14 @@ class StorefrontController
 {
     public function home(Request $request): View
     {
+        $store = $this->store();
+
         return view('welcome', [
             'categories' => Category::query()->withCount(['products' => fn ($query) => $query->published()])
                 ->has('products', '>', 0, 'and', fn ($query) => $query->published())->ordered()->get(),
             'products' => $this->cards()->where('is_featured', true)->latest('published_at')->orderBy('id')->limit(4)->get(),
-            'store' => $this->store(),
+            'store' => $store,
+            'copy' => ($store ?? new StoreSetting)->homepageCopy(),
             'sideSlides' => $this->sideSlides($request),
         ]);
     }

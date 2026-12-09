@@ -40,15 +40,23 @@ class SideSlidesAndDeletionTest extends TestCase
         $this->get('/')->assertSeeInOrder([$next->object_key, $left->object_key]);
         $this->put(route('admin.slides.toggle', 'right'), ['enabled' => 1])->assertRedirect();
         $this->get('/')->assertSee($right->object_key);
-        $this->get(route('catalogue'))->assertSeeInOrder([$next->object_key, $left->object_key, $right->object_key]);
+        $this->get(route('catalogue'))
+            ->assertSeeInOrder([$next->object_key, $left->object_key, $right->object_key])
+            ->assertSee('class="slide-visible"', false)
+            ->assertSee('<source media="(min-width: 1280px)" srcset="'.route('side-media.show', $next->object_key).'"', false)
+            ->assertSee('loading="eager"', false);
         $this->get(route('categories.show', $first->category->slug))->assertSee($right->object_key);
 
         $this->put(route('admin.slides.update', $next), ['enabled' => 0, 'product_id' => $second->id])->assertRedirect();
         $this->get('/')->assertDontSee($next->object_key)->assertDontSee('data-slideshow-control', false);
-        $this->get(route('side-media.show', $left->object_key))->assertOk()->assertHeader('Content-Type', 'image/webp');
+        $media = route('side-media.show', $left->object_key);
+        $this->get($media)->assertOk()->assertHeader('Content-Type', 'image/webp')
+            ->assertHeader('Cache-Control', 'no-cache, private');
+        $cache = ['If-None-Match' => '"'.$left->object_key.'"'];
+        $this->get($media, $cache)->assertStatus(304);
         $first->update(['archived_at' => now()]);
         $this->get('/')->assertDontSee('data-side-slideshow', false);
-        $this->get(route('side-media.show', $left->object_key))->assertNotFound();
+        $this->get($media, $cache)->assertNotFound();
         $first->update(['archived_at' => null, 'published_at' => null]);
         $this->get(route('side-media.show', $right->object_key))->assertNotFound();
     }

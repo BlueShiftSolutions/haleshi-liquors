@@ -7,15 +7,16 @@
   unicode-range: U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A;
 }
 
-:root { --serif: Georgia, "Times New Roman", serif; --gutter: clamp(1rem, 4vw, 3.5rem); }
+:root { --serif: Georgia, "Times New Roman", serif; --gutter: clamp(1rem, 4vw, 3.5rem); --header-height: 5.25rem; }
 
 body { min-height: 100vh; display: flex; flex-direction: column; }
+body:has(.site-header .brand-custom) { --header-height: 6.5rem; }
 #main-content { flex: 1; }
 .shell { width: min(100% - 2 * var(--gutter), 75rem); margin-inline: auto; }
 .skip-link { position: fixed; z-index: 10; top: .5rem; left: .5rem; padding: .75rem; background: white; transform: translateY(-160%); }
 .skip-link:focus { transform: none; }
 .site-header { border-bottom: 1px solid var(--color-line); }
-.header-row { min-height: 5.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.header-row { min-height: var(--header-height); display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .brand { display: inline-flex; align-items: center; gap: .65rem; padding: .55rem .78rem; background: var(--color-brand); color: white; font-weight: 800; font-size: .8rem; line-height: 1.15; letter-spacing: .12em; }
 .bottle-mark { width: 1.55rem; height: 2rem; display: inline-block; background: currentColor; clip-path: polygon(36% 0,64% 0,64% 11%,61% 11%,61% 35%,78% 50%,78% 100%,22% 100%,22% 50%,39% 35%,39% 11%,36% 11%); flex: none; }
 .desktop-nav, .site-footer nav { display: flex; align-items: center; gap: clamp(.75rem, 3vw, 2rem); flex-wrap: wrap; }
@@ -30,8 +31,22 @@ h1 { font-size: clamp(2.35rem, 5vw, 4.05rem); }
 h2 { font-size: clamp(1.55rem, 2.65vw, 2.1rem); }
 .hero h1 { color: #36171b; }
 .hero-content > p { max-width: 34ch; margin: 1rem 0 1.45rem; color: var(--color-muted); }
+.homepage-copy, .homepage-editor-fields { font-family: "Noto Sans Devanagari", var(--font-sans); }
+.homepage-copy { min-width: 0; overflow-wrap: anywhere; }
+.homepage-copy .homepage-heading {
+  font-family: "Noto Sans Devanagari", var(--serif);
+  font-size: clamp(2.35rem, 5vw, 4.05rem);
+  font-weight: 600;
+  line-height: 1.2;
+  color: #36171b;
+  white-space: pre-line;
+}
+.homepage-copy > p { white-space: pre-line; }
+.homepage-copy .search-row .button { max-width: 55%; text-align: center; }
 .hero-photo { width: 100%; min-width: 0; min-height: clamp(22rem, 32vw, 28rem); background: #471319; position: relative; align-self: stretch; }
 .hero-photo img { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; object-position: 62% center; }
+.hero-photo.hero-photo-uploaded { aspect-ratio: 1; background: #5d080b; }
+.hero-photo-uploaded img { object-fit: contain; object-position: center; }
 .search-form label { font-weight: 650; display: block; }
 .search-row { display: flex; margin-top: .38rem; }
 .search-row input { min-width: 0; flex: 1; border-right: 0; }
@@ -124,6 +139,7 @@ input, select { padding: .58rem .7rem; border: 1px solid #9f918e; background: wh
 }
 @media (max-width: 600px) {
   .header-row { min-height: 4.25rem; }
+  .site-header:has(.brand-custom) .header-row { min-height: 4.75rem; }
   .desktop-nav { display: none; }
   .mobile-nav { display: block; position: relative; }
   .mobile-nav summary { display: flex; align-items: center; gap: .45rem; cursor: pointer; list-style: none; min-height: 2.75rem; padding-inline: .6rem; font-weight: 650; }
@@ -138,8 +154,26 @@ input, select { padding: .58rem .7rem; border: 1px solid #9f918e; background: wh
 .catalogue-title { font-size: clamp(2.1rem, 4.5vw, 3.6rem); }
 .filter-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem; }
 .filter-actions .text-link { display: inline-flex; align-items: center; min-height: 2.75rem; }
-.brand-custom { background: transparent; padding: 0; }
-.brand-custom img { display: block; width: 7.5rem; height: 2.8rem; object-fit: contain; }
+.brand-custom {
+  display: inline-grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: .5rem;
+  width: 15.5rem;
+  min-height: 5.3125rem;
+  min-width: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--color-brand);
+}
+.brand-custom img { display: block; width: 100%; height: 4.75rem; object-fit: contain; }
+.brand-wordmark { display: grid; gap: .25rem; font: 700 1.5rem/1 var(--serif); letter-spacing: .025em; text-transform: uppercase; overflow-wrap: anywhere; }
+.brand-wordmark-detail { color: #875515; font: 750 .86rem/1.1 var(--font-sans); letter-spacing: .24em; }
+@media (max-width: 600px) {
+  .brand-custom { grid-template-columns: 4.25rem minmax(0, 1fr); width: 11.5rem; min-height: 3.5rem; gap: .45rem; }
+  .brand-custom img { height: 3.5rem; }
+  .brand-wordmark { gap: .2rem; font-size: 1.125rem; }
+  .brand-wordmark-detail { font-size: .68rem; }
+}
 .hero.hero-text-only { grid-template-columns: minmax(0, 1fr); }
 
 .storefront-content { display: contents; }
@@ -149,7 +183,7 @@ input, select { padding: .58rem .7rem; border: 1px solid #9f918e; background: wh
     --panel-gap: 1rem;
     --sticky-inset: 1rem;
     --panel-start-gap: 2.25rem;
-    --header-space: 5.5rem;
+    --header-space: calc(var(--header-height) + .25rem + var(--preview-note-space, 0px));
     --preferred-content-width: clamp(62.5rem, 76vw, 75rem);
     --side-width: max(0px, min(
       17.5rem,
@@ -162,7 +196,7 @@ input, select { padding: .58rem .7rem; border: 1px solid #9f918e; background: wh
     column-gap: var(--panel-gap);
     padding-inline: 1rem;
   }
-  .site-header:has(.preview-note) + #main-content { --header-space: 7.75rem; }
+  .site-header:has(.preview-note) + #main-content { --preview-note-space: 2.25rem; }
   #main-content:has(> .side-slideshow) > .storefront-content {
     display: flow-root;
     grid-area: 1 / 2;
@@ -185,7 +219,16 @@ input, select { padding: .58rem .7rem; border: 1px solid #9f918e; background: wh
   .side-slideshow-right { grid-area: 1 / 3; justify-self: start; }
   .side-slideshow > a { position: absolute; inset: 0; opacity: 0; transition: opacity .3s ease; }
   .side-slideshow > a.slide-visible { z-index: 1; opacity: 1; }
-  .side-slideshow > a img { width: 100%; height: 100%; object-fit: cover; }
+  .side-slideshow > a img {
+    --feather: min(24px, 20%);
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    mask-image:
+      linear-gradient(to right, transparent, black var(--feather), black calc(100% - var(--feather)), transparent),
+      linear-gradient(to bottom, transparent, black var(--feather), black calc(100% - var(--feather)), transparent);
+    mask-composite: intersect;
+  }
   .side-slideshow-control {
     position: absolute; z-index: 2; right: .35rem; bottom: .35rem;
     min-height: 2.75rem; max-width: calc(100% - .7rem); padding: .35rem .5rem;

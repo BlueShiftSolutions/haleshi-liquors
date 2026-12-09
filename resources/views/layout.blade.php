@@ -15,6 +15,7 @@
     @endif
     <link rel="icon" href="{{ asset('favicon.png') }}" type="image/png">
     <link rel="stylesheet" href="{{ asset('assets/app.css') }}?v={{ is_file(public_path('assets/app.css')) ? filemtime(public_path('assets/app.css')) : 0 }}">
+    @stack('preloads')
 </head>
 <body>
     @hasSection('body')

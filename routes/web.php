@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AboutPageController;
 use App\Http\Controllers\Admin\CategoriesController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DeleteProductController;
+use App\Http\Controllers\Admin\HomepageContentController;
 use App\Http\Controllers\Admin\ImagesController;
 use App\Http\Controllers\Admin\PasswordController;
 use App\Http\Controllers\Admin\ProductsController;
@@ -62,6 +63,9 @@ Route::prefix('admin')->group(function (): void {
         Route::delete('/side-slides/{slide}', [SideSlidesController::class, 'destroy'])->name('slides.destroy');
         Route::resource('categories', CategoriesController::class)->except('show');
         Route::post('/categories/{category}/move', [CategoriesController::class, 'move'])->name('categories.move');
+        Route::get('/homepage-content', [HomepageContentController::class, 'edit'])->name('homepage-content.edit');
+        Route::put('/homepage-content', [HomepageContentController::class, 'update'])->name('homepage-content.update');
+        Route::delete('/homepage-content', [HomepageContentController::class, 'restore'])->name('homepage-content.restore');
         Route::get('/about-page', [AboutPageController::class, 'edit'])->name('about-page.edit');
         Route::put('/about-page', [AboutPageController::class, 'save'])->middleware('throttle:admin-upload')->name('about-page.save');
         Route::get('/about-page/preview', [AboutPageController::class, 'preview'])->name('about-page.preview');

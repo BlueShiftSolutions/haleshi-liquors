@@ -1,5 +1,11 @@
 @extends('layout')
 
+@push('preloads')
+    @foreach ($sideSlides ?? [] as $slides)
+        <link rel="preload" as="image" href="{{ route('side-media.show', $slides->first()->object_key) }}" media="(min-width: 1280px)">
+    @endforeach
+@endpush
+
 @section('body')
     <a class="skip-link" href="#main-content">Skip to content</a>
     <header class="site-header">
@@ -7,7 +13,15 @@
             @php($business = $store?->business_name ?: 'Haleshi Liquors')
             <a @class(['brand', 'brand-custom' => $store?->logo_key]) href="{{ route('home') }}" aria-label="{{ $business }} home">
                 @if ($store?->logo_key)
-                    <img src="{{ route('store-media.show', ['logo', $store->logo_key]) }}" width="120" height="45" alt="">
+                    <img src="{{ route('store-media.show', ['logo', $store->logo_key]) }}" alt="">
+                    <span class="brand-wordmark">
+                        @if ($business === 'Haleshi Liquors')
+                            <span>Haleshi</span>
+                            <span class="brand-wordmark-detail">Liquors</span>
+                        @else
+                            <span>{{ $business }}</span>
+                        @endif
+                    </span>
                 @else
                     <span class="bottle-mark" aria-hidden="true"></span>
                     @if ($business === 'Haleshi Liquors')<span>HALESHI<br>LIQUORS</span>@else<span>{{ $business }}</span>@endif

@@ -123,3 +123,14 @@ if (deletion) {
     deletion.querySelector("[data-cancel-delete]").disabled = true;
   });
 }
+
+const homepageEditor = document.querySelector("[data-homepage-editor]");
+const homepagePreview = document.querySelector("[data-homepage-preview]");
+if (homepageEditor && homepagePreview) {
+  homepageEditor.addEventListener("input", ({ target }) => {
+    const preview = homepagePreview.querySelector(`[data-copy="${target.name}"]`);
+    if (!preview) return;
+    if (preview instanceof HTMLInputElement) preview.placeholder = target.value;
+    else preview.textContent = target.value;
+  });
+}

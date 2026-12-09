@@ -15,6 +15,12 @@ class SideSlideMediaController
         abort_unless(SideSlideVisibility::allows($request), 404);
         abort_unless(SideSlide::query()->eligible()->where('object_key', $key)->exists(), 404);
 
-        return $photos->response($key);
+        $response = $photos->response($key);
+        // A replacement receives a new key. Revalidate access before reusing cached bytes.
+        $response->headers->set('Cache-Control', 'private, no-cache');
+        $response->setEtag($key);
+        $response->isNotModified($request);
+
+        return $response;
     }
 }
