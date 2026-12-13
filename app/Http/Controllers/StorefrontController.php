@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AboutPage;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\SideSlide;
@@ -29,7 +30,8 @@ class StorefrontController
             'products' => $this->cards()->where('is_featured', true)->latest('published_at')->orderBy('id')->limit(4)->get(),
             'store' => $store,
             'copy' => ($store ?? new StoreSetting)->homepageCopy(),
-            'sideSlides' => $this->sideSlides($request),
+            'aboutIntro' => AboutPage::query()->find(1)?->published['intro'] ?? 'Learn about the store and its catalogue.',
+            'sideSlides' => $this->sideSlides($request, withCategory: true),
         ]);
     }
 
@@ -47,7 +49,7 @@ class StorefrontController
 
     private function catalogueView(Request $request, ?Category $category = null): View
     {
-        $requested = $request->only(['q', 'category', 'min', 'max']);
+        $requested = $request->only(['q', 'category', 'min', 'max', 'sort']);
         if ($category !== null) {
             $requested['category'] = $category->slug;
         }
@@ -58,6 +60,7 @@ class StorefrontController
             'category' => ['nullable', 'string', 'max:160', 'regex:/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/'],
             'min' => ['nullable', $price],
             'max' => ['nullable', $price],
+            'sort' => ['nullable', 'in:name,low,high'],
         ]);
         $validator->after(function ($validator) use ($input): void {
             if ($validator->errors()->isEmpty() && filled($input['min'] ?? null) && filled($input['max'] ?? null)
@@ -72,7 +75,13 @@ class StorefrontController
             $query->when(isset($filters['min']), fn ($q) => $q->where('price_npr', '>=', $filters['min']))
                 ->when(isset($filters['max']), fn ($q) => $q->where('price_npr', '<=', $filters['max']));
         };
-        $query = $this->cards($priced)->orderBy('name')->orderBy('id');
+        $query = $this->cards($priced);
+        if (in_array($filters['sort'] ?? null, ['low', 'high'], true)) {
+            $query->withMin(['variants as catalogue_price' => $priced], 'price_npr')
+                ->orderByRaw('catalogue_price IS NULL')
+                ->orderBy('catalogue_price', $filters['sort'] === 'low' ? 'asc' : 'desc');
+        }
+        $query->orderBy('name')->orderBy('id');
         if (isset($filters['category'])) {
             $query->whereHas('category', fn ($q) => $q->where('slug', $filters['category']));
         }
@@ -100,6 +109,7 @@ class StorefrontController
             'seoCategory' => $category ?? $categories->firstWhere('slug', $filters['category'] ?? null),
             'filters' => $input,
             'filterErrors' => $errors,
+            'store' => $this->store(),
             'sideSlides' => $this->sideSlides($request),
         ]);
     }
@@ -130,6 +140,7 @@ class StorefrontController
         return view('product', [
             'product' => $product,
             'variant' => $variant ?? $product->variants->first(),
+            'store' => $this->store(),
             'related' => $this->cards()->where('category_id', $product->category_id)->whereKeyNot($product->id)
                 ->orderBy('name')->orderBy('id')->limit(4)->get(),
         ]);
@@ -140,11 +151,15 @@ class StorefrontController
         return view($page, ['store' => $this->store()]);
     }
 
-    private function sideSlides(Request $request): ?Collection
+    private function sideSlides(Request $request, bool $withCategory = false): ?Collection
     {
-        return SideSlideVisibility::allows($request)
-            ? SideSlide::query()->eligible()->with('product:id,name,slug')->orderBy('position')->orderBy('id')->get()->groupBy('side')
-            : null;
+        if (! SideSlideVisibility::allows($request)) {
+            return null;
+        }
+
+        return SideSlide::query()->eligible()
+            ->with($withCategory ? ['product:id,name,slug,category_id', 'product.category:id,name'] : ['product:id,name,slug'])
+            ->orderBy('position')->orderBy('id')->get()->groupBy('side');
     }
 
     private function cards(?callable $priced = null): Builder

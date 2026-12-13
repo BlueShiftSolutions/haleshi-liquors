@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="{{ asset('assets/app.css') }}?v={{ is_file(public_path('assets/app.css')) ? filemtime(public_path('assets/app.css')) : 0 }}">
     @stack('preloads')
 </head>
-<body>
+<body class="@yield('body-class')">
     @hasSection('body')
         @yield('body')
     @else

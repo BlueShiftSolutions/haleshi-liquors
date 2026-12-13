@@ -28,4 +28,16 @@
             @endunless
         </dd>
     </div>
+    @if ($showDirections ?? false)
+        <div class="directions">
+            <dt>Directions</dt>
+            <dd>
+                @if ($store?->address && $store?->maps_place_id)
+                    <a class="quiet-link" href="https://www.google.com/maps/search/?{{ http_build_query(['api' => 1, 'query' => $store->address, 'query_place_id' => $store->maps_place_id], '', '&', PHP_QUERY_RFC3986) }}">Open in Google Maps</a>
+                @else
+                    Google Maps will be available once the store location is confirmed.
+                @endif
+            </dd>
+        </div>
+    @endif
 </dl>

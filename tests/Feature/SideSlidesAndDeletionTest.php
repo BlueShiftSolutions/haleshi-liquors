@@ -33,22 +33,26 @@ class SideSlidesAndDeletionTest extends TestCase
 
         $this->get('/')->assertDontSee('data-side-slideshow', false);
         config(['site.side_slideshows' => true]);
-        $this->get('/')->assertDontSee('data-side-slideshow', false);
+        $this->get('/')->assertDontSee('id="bottle-photographs"', false);
         $this->put(route('admin.slides.toggle', 'left'), ['enabled' => 1])->assertRedirect();
         $this->get('/')->assertSeeInOrder([$left->object_key, $next->object_key])->assertDontSee($right->object_key);
         $this->post(route('admin.slides.move', $next), ['direction' => 'up'])->assertRedirect();
         $this->get('/')->assertSeeInOrder([$next->object_key, $left->object_key]);
         $this->put(route('admin.slides.toggle', 'right'), ['enabled' => 1])->assertRedirect();
-        $this->get('/')->assertSee($right->object_key);
+        $this->get('/')->assertSeeInOrder([
+            'id="hero-title"', 'id="bottle-photographs"', $next->object_key, $right->object_key,
+            'id="categories-title"', 'id="about-heading"',
+        ], false)->assertDontSee('data-slide-controls', false);
         $this->get(route('catalogue'))
             ->assertSeeInOrder([$next->object_key, $left->object_key, $right->object_key])
             ->assertSee('class="slide-visible"', false)
-            ->assertSee('<source media="(min-width: 1280px)" srcset="'.route('side-media.show', $next->object_key).'"', false)
-            ->assertSee('loading="eager"', false);
+            ->assertSee('src="'.route('side-media.show', $next->object_key).'"', false)
+            ->assertSee('data-src="'.route('side-media.show', $left->object_key).'"', false)
+            ->assertSee('data-slide-pause', false);
         $this->get(route('categories.show', $first->category->slug))->assertSee($right->object_key);
 
         $this->put(route('admin.slides.update', $next), ['enabled' => 0, 'product_id' => $second->id])->assertRedirect();
-        $this->get('/')->assertDontSee($next->object_key)->assertDontSee('data-slideshow-control', false);
+        $this->get('/')->assertDontSee($next->object_key)->assertDontSee('data-slide-pause', false);
         $media = route('side-media.show', $left->object_key);
         $this->get($media)->assertOk()->assertHeader('Content-Type', 'image/webp')
             ->assertHeader('Cache-Control', 'no-cache, private');

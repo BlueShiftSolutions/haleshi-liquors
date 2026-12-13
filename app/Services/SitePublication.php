@@ -19,7 +19,7 @@ class SitePublication
     public static function isFilteredCatalogue(Request $request): bool
     {
         return $request->routeIs('catalogue', 'categories.show')
-            && ($request->filled('q') || $request->filled('min') || $request->filled('max'));
+            && ($request->filled('q') || $request->filled('min') || $request->filled('max') || $request->filled('sort'));
     }
 
     public static function url(string $route, array $parameters = []): string

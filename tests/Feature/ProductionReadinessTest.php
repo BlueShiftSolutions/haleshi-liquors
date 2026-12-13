@@ -21,7 +21,7 @@ class ProductionReadinessTest extends TestCase
     {
         DB::table('store_settings')->insert(['id' => 1, 'address' => 'Review address']);
         $this->assertDatabaseHas('store_settings', ['id' => 1, 'business_name' => 'Haleshi Liquors']);
-        $this->get('/')->assertOk()->assertSee('HALESHI<br>LIQUORS', false)
+        $this->get('/')->assertOk()->assertSee('<strong>Haleshi</strong><small>LIQUORS</small>', false)
             ->assertSee('property="og:site_name" content="Haleshi Liquors"', false)
             ->assertSee('Haleshi Liquors home');
         $this->get('/admin/login')->assertOk()->assertSee('Haleshi Liquors');

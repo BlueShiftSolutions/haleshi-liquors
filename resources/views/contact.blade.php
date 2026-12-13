@@ -1,19 +1,9 @@
 @extends('storefront')
 
-@section('title', 'Contact and location | Haleshi Liquors')
-@section('description', 'Find Haleshi Liquors store hours, contact information and directions.')
-
 @section('content')
-    <div class="shell page-section">
-        <h1>Contact and location</h1>
-        <p class="page-intro">Store hours, address and directions for your visit to {{ $store?->business_name ?: 'Haleshi Liquors' }}.</p>
-
-        <div class="visit-panel contact-panel">
-            <div>
-                <h2>Store information</h2>
-                @include('partials.store-details')
-            </div>
-            @include('partials.map')
-        </div>
+    <div class="shell page">
+        <nav class="crumb" aria-label="Breadcrumb"><a href="{{ route('home') }}">Home</a><span aria-hidden="true">/</span><span aria-current="page">Visit us</span></nav>
+        <div class="page-title"><h1>Contact and location</h1><p>Store hours, address and directions.</p></div>
     </div>
+    @include('partials.visit')
 @endsection

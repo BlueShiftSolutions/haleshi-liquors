@@ -1,33 +1,39 @@
 @if ($items->isEmpty())
-    <p class="empty">{{ $emptyMessage ?? 'No products to show.' }}</p>
+    <div class="message">
+        <p>{{ $emptyMessage ?? 'No products to show.' }}</p>
+        @if (isset($resetUrl))<a class="quiet-link" href="{{ $resetUrl }}">Clear search and filters</a>@endif
+    </div>
 @else
-    <ul class="product-grid">
+    <div class="products">
         @foreach ($items as $item)
             @php($cover = $item->images->first())
             @php($offer = $item->variants->first())
-            <li>
-                <article class="product-card">
-                    <a class="card-media" href="{{ route('products.show', ['slug' => $item->slug, 'size' => $offer?->volume_ml]) }}" tabindex="-1" aria-hidden="true">
+            <article class="product-card">
+                <a href="{{ route('products.show', ['slug' => $item->slug, 'size' => $offer?->volume_ml]) }}">
+                    <div class="thumb">
                         @if ($cover)
                             <img src="{{ route('product-images.show', $cover->object_key) }}" width="{{ $cover->width }}" height="{{ $cover->height }}" alt="" decoding="async" @if(($prioritizeFirst ?? false) && $loop->first) fetchpriority="high" @else loading="lazy" @endif>
                         @else
-                            <span class="bottle-mark" aria-hidden="true"></span>
-                        @endif
-                    </a>
-                    <div class="card-copy">
-                        <p class="card-meta">{{ $item->category->name }}</p>
-                        <h3><a href="{{ route('products.show', ['slug' => $item->slug, 'size' => $offer?->volume_ml]) }}">{{ $item->name }}</a></h3>
-                        <p class="card-meta">{{ $item->brand }}</p>
-                        @if ($offer)
-                            <p class="card-sizes">{{ $item->variants->pluck('volume_ml')->sort()->map(fn ($size) => $size.' ml')->join(' · ') }}</p>
-                            <p class="price">{{ $item->variants->count() > 1 ? 'From ' : '' }}@include('partials.price', ['amount' => $offer->price_npr])</p>
-                            <p @class(['availability', 'available' => $offer->in_stock])>{{ $offer->in_stock ? 'In stock' : 'Out of stock' }} · {{ $offer->volume_ml }} ml</p>
-                        @else
-                            <p class="card-meta">Price and stock pending</p>
+                            <span class="missing">Photo unavailable</span>
                         @endif
                     </div>
-                </article>
-            </li>
+                    <div class="card-info">
+                        <p class="bottle-meta">{{ $item->category->name }} @if($offer) · {{ $offer->volume_ml }} ml @endif</p>
+                        <h3>{{ $item->name }}</h3>
+                        <div class="card-end">
+                            <div>
+                                @if ($offer)
+                                    <strong>{{ $item->variants->count() > 1 ? 'From ' : '' }}@include('partials.price', ['amount' => $offer->price_npr])</strong>
+                                    <p @class(['stock', 'out-of-stock' => ! $offer->in_stock])>{{ $offer->in_stock ? 'In stock' : 'Out of stock' }}</p>
+                                @else
+                                    <p class="bottle-meta">Price and stock pending</p>
+                                @endif
+                            </div>
+                            <span class="card-arrow" aria-hidden="true">↗</span>
+                        </div>
+                    </div>
+                </a>
+            </article>
         @endforeach
-    </ul>
+    </div>
 @endif

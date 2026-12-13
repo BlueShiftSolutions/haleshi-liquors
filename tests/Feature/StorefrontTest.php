@@ -89,6 +89,20 @@ class StorefrontTest extends TestCase
             ->assertSee('Wine 09')->assertSee('Wine 10')->assertDontSee('Wine 01');
     }
 
+    public function test_price_sorting_uses_the_cheapest_matching_variant_and_keeps_unpriced_bottles_last(): void
+    {
+        $first = $this->bottle('amber', 'Amber');
+        $first->variants()->create(['volume_ml' => 375, 'price_npr' => '50']);
+        $first->variants()->create(['volume_ml' => 750, 'price_npr' => '250']);
+        $this->bottle('bronze', 'Bronze')->variants()->create(['volume_ml' => 750, 'price_npr' => '150']);
+        $this->bottle('copper', 'Copper');
+
+        $this->get('/catalogue?sort=low')->assertOk()->assertSeeInOrder(['>Amber<', '>Bronze<', '>Copper<'], false);
+        $this->get('/catalogue?sort=high')->assertOk()->assertSeeInOrder(['>Bronze<', '>Amber<', '>Copper<'], false);
+        $this->get('/catalogue?sort=low&min=100')->assertOk()
+            ->assertSeeInOrder(['>Bronze<', '>Amber<'], false)->assertDontSee('>Copper<', false);
+    }
+
     public function test_variant_selection_displays_matching_price_and_stock_and_safe_related_products(): void
     {
         $product = $this->bottle('reserve', 'Reserve');
