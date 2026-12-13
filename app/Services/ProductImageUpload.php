@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Product;
 use App\Models\ProductImage;
+use GdImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -14,6 +15,8 @@ use Throwable;
 
 class ProductImageUpload
 {
+    public const CARD_MAX_EDGE = 640;
+
     public static function path(string $key): string
     {
         abort_unless(Str::isUuid($key), 404);
@@ -103,13 +106,27 @@ class ProductImageUpload
             throw ValidationException::withMessages(['image' => 'The image could not be decoded.']);
         }
 
-        $scale = min(1, 1600 / max($size[0], $size[1]));
-        $width = max(1, (int) round($size[0] * $scale));
-        $height = max(1, (int) round($size[1] * $scale));
+        return $this->resize($source, 1600);
+    }
+
+    public function cardImage(string $original): string
+    {
+        $source = @imagecreatefromstring($original);
+
+        return $source === false ? $original : $this->resize($source, self::CARD_MAX_EDGE)[0];
+    }
+
+    private function resize(GdImage $source, int $maxEdge): array
+    {
+        $originalWidth = imagesx($source);
+        $originalHeight = imagesy($source);
+        $scale = min(1, $maxEdge / max($originalWidth, $originalHeight));
+        $width = max(1, (int) round($originalWidth * $scale));
+        $height = max(1, (int) round($originalHeight * $scale));
         $target = imagecreatetruecolor($width, $height);
         imagealphablending($target, false);
         imagesavealpha($target, true);
-        imagecopyresampled($target, $source, 0, 0, 0, 0, $width, $height, $size[0], $size[1]);
+        imagecopyresampled($target, $source, 0, 0, 0, 0, $width, $height, $originalWidth, $originalHeight);
 
         ob_start();
         try {

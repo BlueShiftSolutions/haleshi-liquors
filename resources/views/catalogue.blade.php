@@ -75,7 +75,12 @@
             <section aria-label="Catalogue results">
                 @if ($products)
                     <div class="results-bar">
-                        <p>{{ $products->total() }} {{ Str::plural('product', $products->total()) }}</p>
+                        <p>
+                            @if ($products->total())
+                                Showing {{ number_format($products->firstItem()) }}&ndash;{{ number_format($products->lastItem()) }} of
+                            @endif
+                            {{ number_format($products->total()) }} {{ Str::plural('product', $products->total()) }}
+                        </p>
                         <form method="get" action="{{ $landing }}">
                             @foreach (Arr::except($filters, $categoryPage ? ['sort', 'category'] : ['sort']) as $field => $value)
                                 <input type="hidden" name="{{ $field }}" value="{{ $value }}">
@@ -90,7 +95,7 @@
                     </div>
                     @include('partials.products', ['items' => $products, 'prioritizeFirst' => true, 'emptyMessage' => 'No products match your filters. Try another search or clear your filters.'])
                     @if ($products->hasPages())
-                        {{ $products->onEachSide(1)->links('partials.pagination') }}
+                        {{ $products->onEachSide(0)->links('partials.pagination', ['numbered' => true]) }}
                     @endif
                 @endif
             </section>

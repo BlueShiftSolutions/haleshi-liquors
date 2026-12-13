@@ -12,7 +12,7 @@
                 <a href="{{ route('products.show', ['slug' => $item->slug, 'size' => $offer?->volume_ml]) }}">
                     <div class="thumb">
                         @if ($cover)
-                            <img src="{{ route('product-images.show', $cover->object_key) }}" width="{{ $cover->width }}" height="{{ $cover->height }}" alt="" decoding="async" @if(($prioritizeFirst ?? false) && $loop->first) fetchpriority="high" @else loading="lazy" @endif>
+                            <img src="{{ route('product-images.show', ['key' => $cover->object_key, 'size' => 'card']) }}" width="{{ $cover->width }}" height="{{ $cover->height }}" alt="" decoding="async" @if(($prioritizeFirst ?? false) && $loop->first) fetchpriority="high" @else loading="lazy" @endif>
                         @else
                             <span class="missing">Photo unavailable</span>
                         @endif

@@ -25,9 +25,8 @@ class StorefrontController
         $store = $this->store();
 
         return view('welcome', [
-            'categories' => Category::query()->withCount(['products' => fn ($query) => $query->published()])
-                ->has('products', '>', 0, 'and', fn ($query) => $query->published())->ordered()->get(),
-            'products' => $this->cards()->where('is_featured', true)->latest('published_at')->orderBy('id')->limit(4)->get(),
+            'categories' => Category::query()->whereHas('products', fn ($query) => $query->published())->ordered()->get(),
+            'products' => $this->cards()->where('is_featured', true)->latest('published_at')->orderBy('id')->limit(8)->get(),
             'store' => $store,
             'copy' => ($store ?? new StoreSetting)->homepageCopy(),
             'aboutIntro' => AboutPage::query()->find(1)?->published['intro'] ?? 'Learn about the store and its catalogue.',
@@ -94,12 +93,12 @@ class StorefrontController
             $query->where(fn ($q) => $q->whereRaw("name LIKE ? ESCAPE '!'", [$like])->orWhereRaw("brand LIKE ? ESCAPE '!'", [$like]));
         }
 
-        $categories = Category::query()->has('products', '>', 0, 'and', fn ($query) => $query->published())->ordered()->get();
+        $categories = Category::query()->whereHas('products', fn ($query) => $query->published())->ordered()->get();
         $paginationFilters = $filters;
         if ($category !== null) {
             unset($paginationFilters['category']);
         }
-        $products = $errors->isEmpty() ? $query->paginate(8)->appends($paginationFilters) : null;
+        $products = $errors->isEmpty() ? $query->paginate(24)->appends($paginationFilters) : null;
         abort_if($products !== null && $products->currentPage() > $products->lastPage(), 404);
 
         return view('catalogue', [

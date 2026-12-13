@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\StoreSetting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class StorefrontTest extends TestCase
@@ -71,22 +72,54 @@ class StorefrontTest extends TestCase
 
     public function test_paginated_filters_are_preserved_and_catalogue_queries_are_bounded(): void
     {
-        for ($i = 1; $i <= 10; $i++) {
-            $bottle = $this->bottle("wine-{$i}", sprintf('Wine %02d', $i));
-            $bottle->variants()->create(['volume_ml' => 200, 'price_npr' => '150']);
+        $category = Category::create(['name' => 'Wine', 'slug' => 'wine']);
+        foreach (array_chunk(range(1, 1020), 100) as $batch) {
+            DB::table('products')->insert(array_map(fn (int $i) => [
+                'category_id' => $category->id,
+                'slug' => sprintf('wine-%04d', $i),
+                'name' => sprintf('Wine %04d', $i),
+                'brand' => 'Performance fixture',
+                'is_featured' => true,
+                'published_at' => now(),
+            ], $batch));
         }
 
+        foreach (Product::query()->whereBelongsTo($category)->orderBy('slug')->pluck('id')->chunk(100) as $batch) {
+            DB::table('product_variants')->insert($batch->map(fn ($id, $index) => [
+                'product_id' => $id, 'volume_ml' => 750, 'price_npr' => $index + 101,
+            ])->values()->all());
+            DB::table('product_images')->insert($batch->flatMap(fn ($id) => array_map(fn ($position) => [
+                'product_id' => $id, 'sort_order' => $position, 'object_key' => (string) Str::uuid(),
+                'width' => 400, 'height' => 800, 'alt_text' => 'Test bottle',
+            ], [0, 1]))->values()->all());
+        }
+
+        $query = 'q=Wine&category=wine&min=100&max=1200&sort=high';
         DB::enableQueryLog();
         DB::flushQueryLog();
-        $first = $this->get('/catalogue?q=Wine&category=wine&min=100');
-        $selects = collect(DB::getQueryLog())->filter(fn ($entry) => str_starts_with(strtolower($entry['query']), 'select'))->count();
+        $first = $this->get('/catalogue?'.$query);
+        $selects = collect(DB::getQueryLog())->filter(fn ($entry) => str_starts_with(strtolower($entry['query']), 'select'));
         DB::disableQueryLog();
 
-        $first->assertOk()->assertSee('Wine 01')->assertSee('Wine 08')->assertDontSee('Wine 09')
-            ->assertSee('q=Wine&amp;category=wine&amp;min=100&amp;page=2', false);
-        $this->assertSame(7, $selects);
-        $this->get('/catalogue?q=Wine&category=wine&min=100&page=2')
-            ->assertSee('Wine 09')->assertSee('Wine 10')->assertDontSee('Wine 01');
+        $first->assertOk()->assertSeeInOrder(['Wine 1020', 'Wine 0997'])->assertDontSee('Wine 0996')
+            ->assertSeeText('1–24 of')->assertSeeText('1,020 products')
+            ->assertSee('aria-current="page" aria-label="Page 1"', false)
+            ->assertSee('q=Wine&amp;category=wine&amp;min=100&amp;max=1200&amp;sort=high&amp;page=2', false);
+        $this->assertCount(24, $first->viewData('products'));
+        $this->assertSame(23, substr_count($first->getContent(), 'loading="lazy"'));
+        $this->assertCount(7, $selects);
+        $resultsQuery = $selects->first(fn ($entry) => str_contains(strtolower($entry['query']), 'limit 24'));
+        $this->assertNotNull($resultsQuery);
+        $this->assertNotEmpty(DB::select('EXPLAIN '.$resultsQuery['query'], $resultsQuery['bindings']));
+
+        $this->get('/catalogue?'.$query.'&page=2')->assertOk()
+            ->assertSeeInOrder(['Wine 0996', 'Wine 0973'])->assertDontSee('Wine 0997')
+            ->assertSeeText('25–48 of')->assertSee('rel="prev"', false)->assertSee('rel="next"', false);
+        $last = $this->get('/catalogue?'.$query.'&page=43')->assertOk()->assertSeeText('1,009–1,020 of');
+        $this->assertCount(12, $last->viewData('products'));
+        $this->get('/catalogue?'.$query.'&page=44')->assertNotFound();
+        $home = $this->get('/')->assertOk()->assertSee('Full catalogue');
+        $this->assertCount(8, $home->viewData('products'));
     }
 
     public function test_price_sorting_uses_the_cheapest_matching_variant_and_keeps_unpriced_bottles_last(): void

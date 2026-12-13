@@ -168,7 +168,13 @@ class FoundationTest extends TestCase
         $path = ProductImageUpload::path($response->json('object_key'));
         Storage::disk('local')->assertExists($path);
         $this->assertSame(IMAGETYPE_WEBP, getimagesizefromstring(Storage::disk('local')->get($path))[2]);
-        $this->get(route('product-images.show', $response->json('object_key')))->assertOk();
+        $url = route('product-images.show', $response->json('object_key'));
+        $this->get($url)->assertOk();
+        $card = $this->get($url.'?size=card')->assertOk()->assertHeader('Content-Type', 'image/webp');
+        $this->assertSame([640, 150, IMAGETYPE_WEBP], array_slice(getimagesizefromstring($card->getContent()), 0, 3));
+        $this->assertLessThan(strlen(Storage::disk('local')->get($path)), strlen($card->getContent()));
+        $product->update(['archived_at' => now()]);
+        $this->get($url.'?size=card')->assertNotFound();
     }
 
     public function test_image_upload_rejects_disallowed_names_bytes_and_dimensions(): void

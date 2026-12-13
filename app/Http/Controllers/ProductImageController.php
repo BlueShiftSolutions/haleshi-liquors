@@ -8,8 +8,9 @@ use App\Services\ProductImageUpload;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 class ProductImageController
 {
@@ -29,7 +30,7 @@ class ProductImageController
         return response()->json($image->only(['object_key', 'alt_text', 'width', 'height', 'sort_order']), 201);
     }
 
-    public function show(string $key): StreamedResponse
+    public function show(string $key, Request $request, ProductImageUpload $upload): Response
     {
         $image = ProductImage::query()
             ->where('object_key', $key)
@@ -40,9 +41,19 @@ class ProductImageController
         $path = ProductImageUpload::path($image->object_key);
         abort_unless($disk->exists($path), 404);
 
-        return $disk->response($path, null, [
+        $headers = [
             'Content-Type' => 'image/webp',
             'Cache-Control' => 'private, no-store',
-        ]);
+        ];
+
+        if ($request->query('size') === 'card' && max($image->width, $image->height) > ProductImageUpload::CARD_MAX_EDGE) {
+            // Upload replacement assigns a new object key. Check publication before reading the cache.
+            $bytes = Cache::store('file')->remember("product-card-webp:{$image->object_key}", now()->addDay(),
+                fn () => $upload->cardImage($disk->get($path)));
+
+            return response($bytes, 200, $headers);
+        }
+
+        return $disk->response($path, null, $headers);
     }
 }
