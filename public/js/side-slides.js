@@ -19,20 +19,17 @@ if (filters) {
     narrow.addEventListener('change', sizeFilters);
 }
 
+const catalogueSort = document.querySelector('[data-catalogue-sort]');
+catalogueSort?.addEventListener('change', () => catalogueSort.form.requestSubmit());
+
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 document.querySelectorAll('[data-side-slideshow]').forEach(shelf => {
-    const highlight = shelf.hasAttribute('data-product-highlight');
-    const controls = shelf.querySelector('[data-slide-controls]');
     const slides = Array.from(shelf.querySelectorAll('[data-slide-item]'));
-    if (slides.length < 2 || (!highlight && !controls)) return;
+    if (slides.length < 2) return;
 
-    const pause = controls?.querySelector('[data-slide-pause]');
-    const pauseIcon = pause?.querySelector('[data-pause-icon]');
-    const playIcon = pause?.querySelector('[data-play-icon]');
     let index = 0;
     let onScreen = false;
-    let paused = reducedMotion.matches;
-    let fade;
+    let fadeIn;
     let fadeOut;
 
     function prepare(slide) {
@@ -44,63 +41,38 @@ document.querySelectorAll('[data-side-slideshow]').forEach(shelf => {
         }
     }
 
-    function show(step) {
-        fade?.cancel();
+    function advance() {
         const outgoing = slides[index];
-        outgoing.hidden = true;
-        index = (index + step + slides.length) % slides.length;
-        const slide = slides[index];
-        prepare(slide);
-        slide.hidden = false;
-        if (highlight) prepare(slides[(index + 1) % slides.length]);
-        if (reducedMotion.matches) return;
+        index = (index + 1) % slides.length;
+        const incoming = slides[index];
+        prepare(incoming);
+        prepare(slides[(index + 1) % slides.length]);
 
+        outgoing.inert = true;
+        incoming.hidden = false;
         const timing = { duration: 240, easing: 'ease-out' };
-        fade = slide.animate([{ opacity: 0 }, { opacity: 1 }], timing);
-        if (highlight) {
-            outgoing.inert = true;
-            outgoing.hidden = false;
-            fadeOut = outgoing.animate([{ opacity: 1 }, { opacity: 0 }], timing);
-            fadeOut.onfinish = () => {
-                outgoing.hidden = true;
-                outgoing.inert = false;
-            };
-        }
+        fadeIn = incoming.animate([{ opacity: 0 }, { opacity: 1 }], timing);
+        fadeOut = outgoing.animate([{ opacity: 1 }, { opacity: 0 }], timing);
+        fadeOut.onfinish = () => {
+            outgoing.hidden = true;
+            outgoing.inert = false;
+        };
     }
 
-    function setPaused(value) {
-        paused = value;
-        pause?.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
-        pauseIcon?.toggleAttribute('hidden', paused);
-        playIcon?.toggleAttribute('hidden', !paused);
-    }
-
-    if (controls) {
-        controls.hidden = false;
-        setPaused(paused);
-        pause.addEventListener('click', () => setPaused(!paused));
-        controls.querySelectorAll('[data-slide-step]').forEach(button => {
-            button.addEventListener('click', () => {
-                setPaused(true);
-                show(Number(button.dataset.slideStep));
-            });
-        });
-    }
     reducedMotion.addEventListener('change', event => {
         if (event.matches) {
-            fade?.cancel();
+            fadeIn?.cancel();
             fadeOut?.finish();
         }
-        setPaused(event.matches);
     });
-    if ('IntersectionObserver' in window) {
-        const observer = new IntersectionObserver(([entry]) => {
-            onScreen = entry.isIntersecting;
-            if (highlight && onScreen && !paused) prepare(slides[(index + 1) % slides.length]);
-        });
-        observer.observe(shelf);
-    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+        onScreen = entry.isIntersecting;
+        if (onScreen && !reducedMotion.matches) prepare(slides[(index + 1) % slides.length]);
+    });
+    observer.observe(shelf);
+
     window.setInterval(() => {
-        if (onScreen && !paused && !document.hidden && !shelf.matches(':hover, :focus-within')) show(1);
+        if (onScreen && !reducedMotion.matches && !document.hidden && !shelf.matches(':hover, :focus-within')) advance();
     }, 5000);
 });

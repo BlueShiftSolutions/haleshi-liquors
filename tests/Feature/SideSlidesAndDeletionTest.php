@@ -42,17 +42,26 @@ class SideSlidesAndDeletionTest extends TestCase
         $this->get('/')->assertSeeInOrder([
             'id="hero-title"', 'id="bottle-photographs"', $next->object_key, $right->object_key,
             'id="categories-title"', 'id="about-heading"',
-        ], false)->assertDontSee('data-slide-controls', false);
-        $this->get(route('catalogue'))
-            ->assertSeeInOrder([$next->object_key, $left->object_key, $right->object_key])
+        ], false)->assertDontSee('data-slide-controls', false)
             ->assertSee('class="slide-visible"', false)
             ->assertSee('src="'.route('side-media.show', $next->object_key).'"', false)
-            ->assertSee('data-src="'.route('side-media.show', $left->object_key).'"', false)
-            ->assertSee('data-slide-pause', false);
-        $this->get(route('categories.show', $first->category->slug))->assertSee($right->object_key);
+            ->assertSee('data-src="'.route('side-media.show', $left->object_key).'"', false);
+        foreach ([
+            route('catalogue'),
+            route('categories.show', $first->category->slug),
+            route('products.show', $first->slug),
+            route('about'),
+            route('contact'),
+            route('privacy'),
+        ] as $url) {
+            $this->get($url)->assertOk()
+                ->assertDontSee('data-side-slideshow', false)
+                ->assertDontSee('id="bottle-photographs"', false)
+                ->assertDontSee($right->object_key);
+        }
 
         $this->put(route('admin.slides.update', $next), ['enabled' => 0, 'product_id' => $second->id])->assertRedirect();
-        $this->get('/')->assertDontSee($next->object_key)->assertDontSee('data-slide-pause', false);
+        $this->get('/')->assertDontSee($next->object_key);
         $media = route('side-media.show', $left->object_key);
         $this->get($media)->assertOk()->assertHeader('Content-Type', 'image/webp')
             ->assertHeader('Cache-Control', 'no-cache, private');
@@ -84,7 +93,7 @@ class SideSlidesAndDeletionTest extends TestCase
         $this->app->instance('env', 'local');
         config(['app.url' => 'http://127.0.0.1']);
         $this->call('GET', '/', server: $local)->assertSee($slide->object_key);
-        $this->call('GET', '/catalogue', server: $local)->assertSee($slide->object_key);
+        $this->call('GET', '/catalogue', server: $local)->assertDontSee($slide->object_key);
         $this->call('GET', $media, server: $local)->assertOk();
         $this->get('http://example.test/')->assertDontSee($slide->object_key);
         $this->get('http://example.test'.$media)->assertNotFound();

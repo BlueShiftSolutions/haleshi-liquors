@@ -31,7 +31,7 @@ class StorefrontController
             'store' => $store,
             'copy' => ($store ?? new StoreSetting)->homepageCopy(),
             'aboutIntro' => AboutPage::query()->find(1)?->published['intro'] ?? 'Learn about the store and its catalogue.',
-            'sideSlides' => $this->sideSlides($request, withCategory: true),
+            'sideSlides' => $this->sideSlides($request),
         ]);
     }
 
@@ -110,7 +110,6 @@ class StorefrontController
             'filters' => $input,
             'filterErrors' => $errors,
             'store' => $this->store(),
-            'sideSlides' => $this->sideSlides($request),
         ]);
     }
 
@@ -151,14 +150,14 @@ class StorefrontController
         return view($page, ['store' => $this->store()]);
     }
 
-    private function sideSlides(Request $request, bool $withCategory = false): ?Collection
+    private function sideSlides(Request $request): ?Collection
     {
         if (! SideSlideVisibility::allows($request)) {
             return null;
         }
 
         return SideSlide::query()->eligible()
-            ->with($withCategory ? ['product:id,name,slug,category_id', 'product.category:id,name'] : ['product:id,name,slug'])
+            ->with(['product:id,name,slug,category_id', 'product.category:id,name'])
             ->orderBy('position')->orderBy('id')->get()->groupBy('side');
     }
 

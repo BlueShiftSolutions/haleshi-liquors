@@ -9,7 +9,7 @@
         $categorySlug = $filters['category'] ?? '';
         $narrowing = Arr::only($filters, ['q', 'min', 'max', 'sort']);
     @endphp
-    <div class="shell page">
+    <div class="shell page catalogue-page">
         <nav class="crumb" aria-label="Breadcrumb">
             <a href="{{ route('home') }}">Home</a><span aria-hidden="true">/</span>
             @if ($categoryPage)
@@ -81,12 +81,11 @@
                                 <input type="hidden" name="{{ $field }}" value="{{ $value }}">
                             @endforeach
                             <label for="catalogue-sort">Sort by</label>
-                            <select id="catalogue-sort" name="sort">
+                            <select id="catalogue-sort" name="sort" data-catalogue-sort>
                                 <option value="name">Name A–Z</option>
                                 <option value="low" @selected(($filters['sort'] ?? '') === 'low')>Price: low to high</option>
                                 <option value="high" @selected(($filters['sort'] ?? '') === 'high')>Price: high to low</option>
                             </select>
-                            <button class="sort-button" type="submit">Sort</button>
                         </form>
                     </div>
                     @include('partials.products', ['items' => $products, 'prioritizeFirst' => true, 'emptyMessage' => 'No products match your filters. Try another search or clear your filters.'])
@@ -96,7 +95,5 @@
                 @endif
             </section>
         </div>
-
-        @include('partials.side-slides', ['slideshowClass' => 'catalogue-shelf'])
     </div>
 @endsection

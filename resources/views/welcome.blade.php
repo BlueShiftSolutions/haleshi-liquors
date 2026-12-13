@@ -36,7 +36,7 @@
         @endif
     </section>
 
-    @include('partials.side-slides', ['slideshowClass' => 'shell home-shelves', 'isProductHighlight' => true])
+    @include('partials.side-slides')
 
     <section class="shell section category-section" aria-labelledby="categories-title">
         <div class="section-head">
