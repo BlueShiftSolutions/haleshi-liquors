@@ -1504,6 +1504,43 @@
         width:100%;
         place-items:center;
     }
+    .hero--uploaded .hero-figure {
+        display:grid;
+        grid-template-rows:1fr;
+        min-height:0;
+        margin:0;
+        padding:0;
+        background:var(--burgundy);
+    }
+    .hero--uploaded .hero-image {
+        position:relative;
+        isolation:isolate;
+        height:auto;
+        min-height:0;
+        margin:0;
+    }
+    .hero--uploaded .hero-image img {
+        width:100%;
+        height:auto;
+        padding:0;
+        mix-blend-mode:normal;
+        transform:none;
+    }
+    .hero--uploaded .hero-image .hero-extension {
+        position:absolute;
+        z-index:-1;
+        inset:0;
+        height:100%;
+        object-fit:cover;
+        object-position:center;
+        filter:blur(24px);
+        transform:scale(1.15);
+    }
+    @media (max-width:960px) {
+        .hero--uploaded {
+            grid-template-columns:minmax(0,1fr);
+        }
+    }
     .filters {
         background:transparent;
         border:0;

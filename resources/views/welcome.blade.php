@@ -6,7 +6,7 @@
         $heroPhoto = $heroProduct?->images->first();
         $showHeroImage = $store?->hero_key || $heroPhoto || app()->environment('local');
     @endphp
-    <section @class(['shell', 'hero', 'hero--text' => ! $showHeroImage]) aria-labelledby="hero-title">
+    <section @class(['shell', 'hero', 'hero--text' => ! $showHeroImage, 'hero--uploaded' => $store?->hero_key]) aria-labelledby="hero-title">
         <div class="hero-copy">
             <p class="eyebrow">The in-store catalogue</p>
             <h1 id="hero-title">{{ $copy['heading'] }}</h1>
@@ -21,7 +21,11 @@
         @if ($showHeroImage)
             <figure class="hero-figure">
                 @if ($store?->hero_key)
-                    <div class="hero-image"><img src="{{ route('store-media.show', ['hero', $store->hero_key]) }}" alt="" fetchpriority="high"></div>
+                    @php($heroUrl = route('store-media.show', ['hero', $store->hero_key]))
+                    <div class="hero-image">
+                        <img class="hero-artwork" src="{{ $heroUrl }}" alt="" fetchpriority="high">
+                        <img class="hero-extension" src="{{ $heroUrl }}" alt="" aria-hidden="true">
+                    </div>
                 @elseif ($heroPhoto)
                     <a class="hero-image" href="{{ route('products.show', $heroProduct->slug) }}" aria-label="View {{ $heroProduct->name }}">
                         <img src="{{ route('product-images.show', $heroPhoto->object_key) }}" width="{{ $heroPhoto->width }}" height="{{ $heroPhoto->height }}" alt="{{ $heroPhoto->alt_text }}" fetchpriority="high">
