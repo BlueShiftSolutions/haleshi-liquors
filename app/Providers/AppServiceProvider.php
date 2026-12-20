@@ -35,6 +35,11 @@ class AppServiceProvider extends ServiceProvider
             $view->with('seo', app(StorefrontMetadata::class)->make(request(), $view->getData()));
         });
 
+        RateLimiter::for('google-reviews', fn (Request $request) => [
+            Limit::perMinute(3)->by('minute:'.$request->ip()),
+            Limit::perHour(6)->by('hour:'.$request->ip()),
+        ]);
+
         RateLimiter::for('admin-login', fn (Request $request) => Limit::perMinute(20)->by($request->ip()));
         RateLimiter::for('admin-upload', fn (Request $request) => Limit::perMinute(20)->by($request->user()->getAuthIdentifier()));
     }

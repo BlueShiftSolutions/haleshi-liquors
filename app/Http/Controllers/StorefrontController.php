@@ -24,7 +24,11 @@ class StorefrontController
     {
         $store = $this->store();
 
+        $reviews = app(\App\Services\GoogleReviews::class);
+        $settings = $reviews->settings();
+
         return view('welcome', [
+            'reviewSettings' => $reviews->visible($settings) ? $settings : null,
             'categories' => Category::query()->whereHas('products', fn ($query) => $query->published())->ordered()->get(),
             'products' => $this->cards()->where('is_featured', true)->latest('published_at')->orderBy('id')->limit(8)->get(),
             'store' => $store,

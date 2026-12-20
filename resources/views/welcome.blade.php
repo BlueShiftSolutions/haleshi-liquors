@@ -66,4 +66,7 @@
         <p>{{ $aboutIntro }}</p>
         <a class="quiet-link" href="{{ route('about') }}">Read about the store <span aria-hidden="true">→</span></a>
     </section>
+    @if ($reviewSettings)
+        @include('partials.reviews', ['settings' => $reviewSettings])
+    @endif
 @endsection

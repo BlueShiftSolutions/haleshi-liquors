@@ -1,0 +1,43 @@
+.b41 .customer-reviews {
+    background:#faf3ea;
+    color:#57182c;
+    border-top:3px solid #57182c;
+    padding:clamp(24px,4vw,54px);
+    margin-block:36px 0;
+    overflow-wrap:anywhere;
+}
+.b41 .review-intro, .b41 .review-actions {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:16px;
+}
+.b41 .review-intro {justify-content:space-between;gap:26px}
+.b41 .review-intro h2 {font:normal clamp(32px,4vw,52px)/1.1 Georgia,serif;letter-spacing:-.035em;margin:10px 0}
+.b41 .review-intro p:last-child {color:#57474a;line-height:1.6}
+.b41 .review-actions :is(button,a) {
+    background:#57182c;
+    color:white;
+    padding:14px 22px;
+    border:1px solid #57182c;
+    font:600 15px/1.25 var(--ui);
+    text-align:center;
+    cursor:pointer;
+}
+.b41 .review-actions a {background:transparent;color:#57182c}
+.b41 .review-actions :is(button,a):hover {background:#761e3a;color:white}
+.b41 .review-actions button[hidden] {display:none}
+.b41 .review-source, #google-reviews a {display:inline-block;text-decoration:underline;text-underline-offset:4px;font-size:14px}
+.b41 .review-source {margin-top:20px}
+#google-reviews:not(:empty) {margin-top:24px;padding-top:24px;border-top:1px solid #dbc8bf}
+#google-reviews h3 {font:normal 28px/1.3 Georgia,serif}
+#google-reviews strong {font:500 14px/20px Arial,sans-serif;color:#444746}
+.review-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:18px 0}
+.review-list article {background:white;padding:20px;color:#382f32}
+.review-list header {display:flex;align-items:center;gap:10px;font-weight:600}
+.review-list header img {width:36px;height:36px;border-radius:50%}
+.review-list blockquote {white-space:pre-line;line-height:1.6;margin-block:14px}
+.review-list article > a {margin:10px 16px 0 0}
+@media(max-width:580px){
+    .b41 .review-actions {width:100%;flex-direction:column;align-items:stretch;gap:10px}
+}

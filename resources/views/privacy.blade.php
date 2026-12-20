@@ -16,6 +16,10 @@
             <p>The site uses session cookies for request security and administrator sign-in. The hosting provider may log technical details such as IP addresses and request times. Retention and access arrangements are pending confirmation.</p>
         </section>
         <section>
+            <h2>Google Maps reviews</h2>
+            <p>When available, Show Reviews requests live reviews through our server. Google may receive your IP address when your browser loads reviewer photos. We keep usage counts and temporarily limit requests by session and IP address. We do not save review content. Google Maps features are subject to the <a href="https://www.google.com/help/terms_maps/">Google Maps terms</a>, <a href="https://policies.google.com/terms">Google Terms of Service</a> and <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</p>
+        </section>
+        <section>
             <h2>External links</h2>
             <p>A directions link opens Google Maps when a verified location is available. The external service handles information under its own privacy policy.</p>
         </section>

@@ -17,6 +17,7 @@
                     ['admin.categories.index', 'admin.categories.*', 'Categories'],
                     ['admin.settings.edit', 'admin.settings.*', 'Store settings'],
                     ['admin.slides.index', 'admin.slides.*', 'Side Slideshows'],
+                    ['admin.reviews.edit', 'admin.reviews.*', 'Customer Reviews'],
                     ['admin.password.edit', 'admin.password.*', 'Password'],
                 ] as [$route, $pattern, $label])
                     <a href="{{ route($route) }}" @if(request()->routeIs($pattern)) aria-current="page" @endif>{{ $label }}</a>

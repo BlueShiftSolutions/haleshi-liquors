@@ -19,6 +19,10 @@ class SecurityHeaders
         $headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
         $headers->set('Content-Security-Policy', "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
 
+        if ($request->routeIs('home')) {
+            $headers->set('Content-Security-Policy', $headers->get('Content-Security-Policy')."; img-src 'self' https://*.googleusercontent.com");
+        }
+
         if (app()->isProduction() && $request->isSecure()) {
             $headers->set('Strict-Transport-Security', 'max-age=31536000');
         }

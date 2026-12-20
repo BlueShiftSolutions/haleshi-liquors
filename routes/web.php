@@ -34,6 +34,9 @@ Route::get('/store-media/{slot}/{key}', [SettingsController::class, 'image'])
 
 Route::get('/side-media/{key}', SideSlideMediaController::class)->whereUuid('key')->name('side-media.show');
 
+Route::post('/reviews', [\App\Http\Controllers\ReviewsController::class, 'show'])
+    ->middleware('throttle:google-reviews')->name('reviews.show');
+
 Route::prefix('admin')->group(function (): void {
     Route::middleware('guest')->group(function (): void {
         Route::view('/login', 'admin.login')->name('login');
@@ -41,6 +44,8 @@ Route::prefix('admin')->group(function (): void {
     });
 
     Route::middleware(['auth', 'auth.session', 'can:access-admin'])->name('admin.')->group(function (): void {
+        Route::get('/reviews', [\App\Http\Controllers\ReviewsController::class, 'edit'])->name('reviews.edit');
+        Route::put('/reviews', [\App\Http\Controllers\ReviewsController::class, 'update'])->name('reviews.update');
         Route::get('/', DashboardController::class)->name('home');
         Route::post('/logout', [AdminSessionController::class, 'destroy'])->name('logout');
         Route::resource('products', ProductsController::class)->except(['show', 'destroy', 'store']);
