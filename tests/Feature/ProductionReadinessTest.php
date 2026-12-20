@@ -20,16 +20,16 @@ class ProductionReadinessTest extends TestCase
     public function test_default_brand_is_consistent_in_the_storefront_admin_and_verified_metadata(): void
     {
         DB::table('store_settings')->insert(['id' => 1, 'address' => 'Review address']);
-        $this->assertDatabaseHas('store_settings', ['id' => 1, 'business_name' => 'Haleshi Liquors']);
-        $this->get('/')->assertOk()->assertSee('<strong>Haleshi</strong><small>LIQUORS</small>', false)
-            ->assertSee('property="og:site_name" content="Haleshi Liquors"', false)
-            ->assertSee('Haleshi Liquors home');
-        $this->get('/admin/login')->assertOk()->assertSee('Haleshi Liquors');
+        $this->assertDatabaseHas('store_settings', ['id' => 1, 'business_name' => 'Halesi Liquors']);
+        $this->get('/')->assertOk()->assertSee('<strong>Halesi</strong><small>LIQUORS</small>', false)
+            ->assertSee('property="og:site_name" content="Halesi Liquors"', false)
+            ->assertSee('Halesi Liquors home');
+        $this->get('/admin/login')->assertOk()->assertSee('Halesi Liquors');
 
         $this->production();
         config(['site.business_verified' => true]);
         $this->get('https://shop.example.test/')->assertOk()
-            ->assertSee('"name":"Haleshi Liquors"', false)
+            ->assertSee('"name":"Halesi Liquors"', false)
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
     }
 
@@ -43,7 +43,7 @@ class ProductionReadinessTest extends TestCase
 
         $this->get('http://untrusted.example.test/catalogue/bottle?size=375')
             ->assertOk()
-            ->assertSee('<title>Example &quot; &lt;Bottle&gt; by Test Brand | Haleshi Liquors</title>', false)
+            ->assertSee('<title>Example &quot; &lt;Bottle&gt; by Test Brand | Halesi Liquors</title>', false)
             ->assertSee('content="Clean &amp; clear"', false)
             ->assertSee('rel="canonical" href="https://catalogue.example.test/catalogue/bottle"', false)
             ->assertSee('property="og:url" content="https://catalogue.example.test/catalogue/bottle"', false)

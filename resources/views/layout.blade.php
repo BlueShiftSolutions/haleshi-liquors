@@ -8,7 +8,7 @@
         <meta name="description" content="{{ $seo['description'] }}">
         @include('partials.seo')
     @else
-        <title>@yield('title', 'Haleshi Liquors')</title>
+        <title>@yield('title', 'Halesi Liquors')</title>
     @endif
     @if (! \App\Services\SitePublication::indexingEnabled() || ! isset($seo) || request()->routeIs('privacy') || \App\Services\SitePublication::isFilteredCatalogue(request()))
         <meta name="robots" content="noindex, nofollow">

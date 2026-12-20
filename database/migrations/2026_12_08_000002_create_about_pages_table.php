@@ -20,7 +20,7 @@ return new class extends Migration
         $store = ! app()->isProduction() || config('site.business_verified')
             ? DB::table('store_settings')->where('id', 1)->first()
             : null;
-        $brand = $store?->business_name ?: 'Haleshi Liquors';
+        $brand = $store?->business_name ?: 'Halesi Liquors';
         $content = json_encode([
             'title' => "About {$brand}",
             'intro' => $store?->description ?: "{$brand} is a bottle shop in Nepal. Our catalogue helps you check bottle sizes, prices and availability before visiting the store.",

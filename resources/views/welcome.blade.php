@@ -62,7 +62,7 @@
 
     @include('partials.visit')
     <section class="shell section about" aria-labelledby="about-heading">
-        <h2 id="about-heading">About {{ $store?->business_name ?: 'Haleshi Liquors' }}</h2>
+        <h2 id="about-heading">About {{ $store?->business_name ?: 'Halesi Liquors' }}</h2>
         <p>{{ $aboutIntro }}</p>
         <a class="quiet-link" href="{{ route('about') }}">Read about the store <span aria-hidden="true">→</span></a>
     </section>

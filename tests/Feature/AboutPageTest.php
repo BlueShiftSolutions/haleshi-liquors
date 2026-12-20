@@ -17,7 +17,7 @@ class AboutPageTest extends TestCase
     {
         Storage::fake('local');
         $admin = Administrator::create(['email' => 'about@example.test', 'password' => 'fixture password only']);
-        $this->get('/about')->assertOk()->assertSee('About Haleshi Liquors')->assertSee('Plan your visit');
+        $this->get('/about')->assertOk()->assertSee('About Halesi Liquors')->assertSee('Plan your visit');
         $this->get(route('admin.about-page.preview'))->assertRedirect(route('login'));
         $this->post(route('admin.about-page.publish'), ['revision' => 1])->assertRedirect(route('login'));
 

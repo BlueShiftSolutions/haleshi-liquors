@@ -3,7 +3,7 @@
 @section('body-class', 'b41')
 
 @section('body')
-    @php($business = $store?->business_name ?: 'Haleshi Liquors')
+    @php($business = $store?->business_name ?: 'Halesi Liquors')
     <a class="skip" href="#main-content">Skip to content</a>
     <header class="header">
         <div class="shell header-inner">

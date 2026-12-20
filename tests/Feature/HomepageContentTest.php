@@ -13,7 +13,7 @@ class HomepageContentTest extends TestCase
 
     public function test_administrator_can_publish_and_restore_unicode_homepage_copy(): void
     {
-        $store = StoreSetting::create(['business_name' => 'Haleshi Liquors', 'address' => 'Keep this address']);
+        $store = StoreSetting::create(['business_name' => 'Halesi Liquors', 'address' => 'Keep this address']);
         $edit = route('admin.homepage-content.edit');
         $update = route('admin.homepage-content.update');
         $restore = route('admin.homepage-content.restore');

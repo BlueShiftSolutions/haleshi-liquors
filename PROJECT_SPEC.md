@@ -1,4 +1,4 @@
-# Haleshi Liquors project specification
+# Halesi Liquors project specification
 
 ## Objective and scope
 

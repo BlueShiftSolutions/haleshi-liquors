@@ -1,5 +1,5 @@
 
-# Haleshi Liquors owner guide
+# Halesi Liquors owner guide
 
 ## Sign in
 

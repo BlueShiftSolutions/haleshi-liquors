@@ -19,7 +19,7 @@ class StorefrontTest extends TestCase
         foreach ([
             '/' => 'Your local',
             '/catalogue' => 'Product catalogue',
-            '/about' => 'About Haleshi Liquors',
+            '/about' => 'About Halesi Liquors',
             '/contact' => 'Contact and location',
             '/privacy' => 'Privacy policy draft',
         ] as $path => $heading) {

@@ -45,7 +45,7 @@ See [developer maintenance](MAINTENANCE.md) for backup, restore and release data
 
 ## Milestone 5A rollout
 
-The preferred domain is **haleshiliquors.com.np**, pending availability and registration approval. Keep using the actual provisioned HTTPS origin in APP_URL. On an existing installation update APP_NAME to **Haleshi Liquors** without changing the app key, database connection or administrator credentials. The branding migration changes the default and corrects blank or legacy store names. It preserves uploaded files and independently configured store names. If an uploaded logo contains the former lettering, replace it in Store settings using the approved artwork.
+The preferred domain is **haleshiliquors.com.np**, pending availability and registration approval. Keep using the actual provisioned HTTPS origin in APP_URL. On an existing installation update APP_NAME to **Halesi Liquors** without changing the app key, database connection or administrator credentials. The branding migration changes the default and corrects blank or legacy store names. It preserves uploaded files and independently configured store names. If an uploaded logo contains the former lettering, replace it in Store settings using the approved artwork.
 
 Existing fixed-document-root installations can keep their private application directory. Set the index template's `$appRoot` to the actual path when applying an upgrade.
 

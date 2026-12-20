@@ -1,7 +1,7 @@
 @extends('storefront')
 
-@section('title', 'Product catalogue | Haleshi Liquors')
-@section('description', 'Search the Haleshi Liquors catalogue and filter by category and bottle price.')
+@section('title', 'Product catalogue | Halesi Liquors')
+@section('description', 'Search the Halesi Liquors catalogue and filter by category and bottle price.')
 
 @section('content')
     @php

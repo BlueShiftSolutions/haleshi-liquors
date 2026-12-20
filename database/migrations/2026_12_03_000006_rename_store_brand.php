@@ -10,13 +10,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('store_settings', function (Blueprint $table): void {
-            $table->string('business_name', 100)->nullable()->default('Haleshi Liquors')->change();
+            $table->string('business_name', 100)->nullable()->default('Halesi Liquors')->change();
         });
 
         DB::table('store_settings')->where('id', 1)
             ->where(fn ($query) => $query->whereNull('business_name')
                 ->orWhereRaw('LOWER(TRIM(business_name)) IN (?, ?)', ['', 'haleshi mart']))
-            ->update(['business_name' => 'Haleshi Liquors']);
+            ->update(['business_name' => 'Halesi Liquors']);
     }
 
     public function down(): void
