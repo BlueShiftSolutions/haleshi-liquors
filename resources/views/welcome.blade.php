@@ -6,7 +6,7 @@
         $heroPhoto = $heroProduct?->images->first();
         $showHeroImage = $store?->hero_key || $heroPhoto || app()->environment('local');
     @endphp
-    <section @class(['shell', 'hero', 'hero--text' => ! $showHeroImage]) aria-labelledby="hero-title">
+    <section @class(['shell', 'hero', 'hero--uploaded' => (bool) $store?->hero_key, 'hero--text' => ! $showHeroImage]) aria-labelledby="hero-title">
         <div class="hero-copy">
             <p class="eyebrow">The in-store catalogue</p>
             <h1 id="hero-title">{{ $copy['heading'] }}</h1>

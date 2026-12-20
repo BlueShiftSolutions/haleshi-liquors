@@ -1499,6 +1499,31 @@
     .desktop-nav {
         flex-wrap:nowrap;
     }
+    /* Uploaded artwork determines the panel height. Product photos keep their own sizing. */
+    .hero--uploaded .hero-figure {
+        display:block;
+        min-height:0;
+        margin:0;
+        padding:0;
+    }
+    .hero--uploaded .hero-image {
+        height:auto;
+        min-height:0;
+        margin:0;
+        background:transparent;
+    }
+    .hero--uploaded .hero-image img {
+        width:100%;
+        height:auto;
+        padding:0;
+        mix-blend-mode:normal;
+        transform:none;
+    }
+    @media (max-width:900px) {
+        .hero--uploaded {
+            grid-template-columns:minmax(0,1fr);
+        }
+    }
     .hero-image picture {
         display:grid;
         width:100%;
