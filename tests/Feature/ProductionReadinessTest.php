@@ -103,6 +103,13 @@ class ProductionReadinessTest extends TestCase
         $this->assertSame('LocalBusiness', $schema['@type']);
         $this->assertSame('Review </script><script>not executable</script>', $schema['address']['streetAddress']);
         $this->assertArrayNotHasKey('aggregateRating', $schema);
+        StoreSetting::firstOrFail()->hours()->create(['iso_weekday' => 7, 'opens_at' => '10:00', 'closes_at' => '00:00', 'closes_next_day' => true]);
+        $contact = $this->get('https://shop.example.test/contact')->assertOk();
+        preg_match('~<script type="application/ld\+json">(.*?)</script>~s', $contact->getContent(), $match);
+        $hours = json_decode($match[1], true, flags: JSON_THROW_ON_ERROR)['openingHoursSpecification'][0];
+        $this->assertSame('https://schema.org/Sunday', $hours['dayOfWeek']);
+        $this->assertSame('10:00', $hours['opens']);
+        $this->assertSame('00:00', $hours['closes']);
         $this->get('https://shop.example.test/robots.txt')->assertSee('Disallow: /admin')->assertSee('Sitemap: https://shop.example.test/sitemap.xml');
         $this->get('https://shop.example.test/privacy')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
         $this->get('https://shop.example.test/admin/login')->assertHeader('X-Robots-Tag', 'noindex, nofollow');

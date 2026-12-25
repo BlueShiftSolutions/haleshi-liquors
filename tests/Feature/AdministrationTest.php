@@ -166,7 +166,7 @@ class AdministrationTest extends TestCase
         $this->get('/')->assertOk()->assertSee('Fixture Shop')->assertSee('Fixture description.')
             ->assertSee('/store-media/hero/'.$store->hero_key)->assertSee('Instagram');
         $this->get('/catalogue')->assertSee('Fixture Shop')->assertSee('/store-media/logo/'.$store->logo_key);
-        $this->get('/contact')->assertSee('Fixture address')->assertSee('Test_place')->assertSee('09:00–17:00');
+        $this->get('/contact')->assertSee('Fixture address')->assertSee('Test_place')->assertSee('9:00 AM – 5:00 PM');
         $this->get(route('store-media.show', ['logo', $store->logo_key]))->assertOk()->assertHeader('Content-Type', 'image/webp');
         $this->get(route('store-media.show', ['hero', $store->logo_key]))->assertNotFound();
         $this->put('/admin/settings', ['remove_logo' => '1'])->assertRedirect();

@@ -85,7 +85,7 @@ class StorefrontMetadata
             'url' => SitePublication::url($route, $parameters),
             'brand' => $brand,
             'image' => $image,
-            'jsonLd' => $route === 'home' ? $this->business($store) : null,
+            'jsonLd' => in_array($route, ['home', 'contact'], true) ? $this->business($store) : null,
         ];
     }
 
@@ -104,6 +104,18 @@ class StorefrontMetadata
         ];
         if ($store->phone) {
             $data['telephone'] = $store->phone;
+        }
+
+        if ($store->maps_place_id) {
+            $data['hasMap'] = $store->mapUrl();
+        }
+        foreach ($store->hours as $hour) {
+            $data['openingHoursSpecification'][] = [
+                '@type' => 'OpeningHoursSpecification',
+                'dayOfWeek' => 'https://schema.org/'.$hour->dayName(),
+                'opens' => substr($hour->opens_at, 0, 5),
+                'closes' => substr($hour->closes_at, 0, 5),
+            ];
         }
 
         return $data;

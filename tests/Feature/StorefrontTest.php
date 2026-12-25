@@ -14,6 +14,31 @@ class StorefrontTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_admin_can_publish_midnight_hours_and_only_embed_google_maps(): void
+    {
+        $this->actingAs(\App\Models\Administrator::create(['email' => 'visit@example.test', 'password' => 'test-password-only']));
+        $url = route('admin.settings.update');
+        $this->put($url, ['maps_embed_url' => 'https://www.google.com.example.org/maps/embed?pb=!1'])
+            ->assertSessionHasErrors('maps_embed_url');
+
+        $fields = [
+            'address' => 'Test shop', 'phone' => '+977 1234567',
+            'maps_place_id' => 'demo-id', 'maps_embed_url' => 'https://www.google.com/maps/embed?pb=!1m18!1sDemo%20Shop',
+            'hours' => array_map(fn ($day) => [
+                'iso_weekday' => $day, 'opens_at' => '10:00', 'closes_at' => '00:00', 'closes_next_day' => true,
+            ], range(1, 7)),
+        ];
+        $this->put($url, $fields)->assertSessionHasNoErrors();
+        $this->get('/contact')->assertOk()->assertSee('Every day · 10:00 AM – Midnight')
+            ->assertSee('tel:+9771234567')->assertSee('Call Store')->assertSee($fields['maps_embed_url']);
+        foreach (['/', '/website-reviews'] as $path) {
+            $this->get($path)->assertOk()->assertSee('Every day · 10:00 AM – Midnight')->assertDontSee($fields['maps_embed_url']);
+        }
+        $fields['maps_place_id'] = 'other-id';
+        $this->put($url, $fields)->assertSessionHasNoErrors();
+        $this->assertNull(StoreSetting::findOrFail(1)->maps_embed_url);
+    }
+
     public function test_public_pages_have_titles_and_preview_indexing_is_disabled(): void
     {
         foreach ([
@@ -31,12 +56,12 @@ class StorefrontTest extends TestCase
 
     public function test_store_details_read_verified_fields_and_keep_unknown_fields_unspecified(): void
     {
-        $this->get('/contact')->assertSee('Address pending confirmation.')->assertDontSee('Open in Google Maps');
+        $this->get('/contact')->assertDontSee('pending confirmation')->assertDontSee('Get Directions');
         $settings = StoreSetting::create(['address' => 'Test fixture address', 'maps_place_id' => 'fixture-id']);
         $settings->hours()->create(['iso_weekday' => 1, 'opens_at' => '17:00', 'closes_at' => '00:00', 'closes_next_day' => true]);
 
-        $this->get('/contact')->assertSee('Test fixture address')->assertSee('Monday · 17:00–00:00 (next day)')
-            ->assertSee('Open in Google Maps')->assertSee('query_place_id=fixture-id');
+        $this->get('/contact')->assertSee('Test fixture address')->assertSee('Monday · 5:00 PM – Midnight')
+            ->assertSee('Get Directions')->assertSee('destination_place_id=fixture-id');
     }
 
     public function test_search_matches_name_and_brand_and_escapes_wildcards(): void

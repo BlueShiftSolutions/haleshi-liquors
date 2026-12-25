@@ -41,6 +41,8 @@
             <div>
                 <h2>Store information</h2>
                 @if ($store?->address)<p>{{ $store->address }}</p>@endif
+                @if ($store?->phone)<a class="quiet-link" href="tel:{{ preg_replace('/[^+0-9]/', '', $store->phone) }}">{{ $store->phone }}</a>@endif
+                @foreach ($store?->displayHours() ?? [] as $line)<p>{{ $line }}</p>@endforeach
                 <a class="quiet-link" href="{{ route('contact') }}">Plan your visit <span aria-hidden="true">→</span></a>
                 @foreach (['facebook_url' => 'Facebook', 'instagram_url' => 'Instagram', 'tiktok_url' => 'TikTok'] as $field => $label)
                     @if ($store?->{$field} && \App\Services\StoreLinks::valid($field, $store->{$field}))

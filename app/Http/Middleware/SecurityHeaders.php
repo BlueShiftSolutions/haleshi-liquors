@@ -17,7 +17,7 @@ class SecurityHeaders
         $headers->set('X-Frame-Options', 'DENY');
         $headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-        $headers->set('Content-Security-Policy', "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+        $headers->set('Content-Security-Policy', "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'".($request->routeIs('contact') ? '; frame-src https://www.google.com/maps/embed' : ''));
 
         if ($request->routeIs('website-reviews.index')) {
             $headers->set('Content-Security-Policy', $headers->get('Content-Security-Policy')."; img-src 'self' https://*.googleusercontent.com");

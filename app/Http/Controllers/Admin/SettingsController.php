@@ -33,6 +33,7 @@ class SettingsController
             'address' => 'nullable|string|max:255',
             'phone' => ['nullable', 'string', 'max:40', 'regex:/\A\+?[0-9][0-9 ()-]{5,38}\z/'],
             'email' => 'nullable|email:rfc|max:254',
+            'maps_embed_url' => ['nullable', 'string', 'max:4096', 'regex:'.StoreSetting::MAP_PATTERN],
             'maps_place_id' => ['nullable', 'string', 'max:255', 'regex:/\A[A-Za-z0-9_-]+\z/'],
             'facebook_url' => 'nullable|url:https|max:500',
             'instagram_url' => 'nullable|url:https|max:500',
@@ -55,7 +56,7 @@ class SettingsController
         }
         $hours = $this->validatedHours($data['hours'] ?? []);
 
-        $fields = Arr::only($data, ['business_name', 'description', 'address', 'phone', 'email', 'maps_place_id', ...array_keys(StoreLinks::HOSTS)]);
+        $fields = Arr::only($data, ['business_name', 'description', 'address', 'phone', 'email', 'maps_place_id', 'maps_embed_url', ...array_keys(StoreLinks::HOSTS)]);
         $newKeys = [];
         try {
             foreach (['logo', 'hero'] as $slot) {
@@ -77,7 +78,11 @@ class SettingsController
                         $store->{$column} = $newKeys[$slot] ?? null;
                     }
                 }
-                $store->fill($fields)->save();
+                $store->fill($fields);
+                if ($store->isDirty('maps_place_id') && ! $store->isDirty('maps_embed_url')) {
+                    $store->maps_embed_url = null;
+                }
+                $store->save();
                 $store->hours()->delete();
                 $store->hours()->createMany($hours);
 

@@ -4,6 +4,7 @@
 @import "./b41.css";
 @import "./reviews.css";
 @import "./website-reviews.css";
+@import "./visit.css";
 @source "../views";
 @source "../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views";
 

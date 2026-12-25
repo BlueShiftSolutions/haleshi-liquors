@@ -77,5 +77,5 @@
         <h2 id="google-link-title">Google Reviews</h2>
         <p>Read reviews shared separately on Google Maps.</p>
     </div>
-    <a class="wr-action" href="https://www.google.com/maps/search/?api=1&amp;query=Halesi+Liquor&amp;query_place_id=ChIJdc3CCzwb6zkROSWZURMn8PE" target="_blank" rel="noopener noreferrer">View Google Reviews <span aria-hidden="true">↗</span></a>
+    <a class="wr-action" href="{{ ($store ?? new \App\Models\StoreSetting)->mapUrl() }}" target="_blank" rel="noopener noreferrer">View Google Reviews <span aria-hidden="true">↗</span></a>
 </section>

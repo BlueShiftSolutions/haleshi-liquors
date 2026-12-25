@@ -13,7 +13,8 @@
             <label class="admin-field">Contact email<input type="email" name="email" maxlength="254" value="{{ $adminText(old('email', $store->email)) }}"></label>
             <label class="admin-field">Address<input name="address" maxlength="255" value="{{ $adminText(old('address', $store->address)) }}"></label>
             <label class="admin-field full">Store description<textarea name="description" maxlength="4000" rows="4">{{ $adminText(old('description', $store->description)) }}</textarea></label>
-            <label class="admin-field full">Google Maps Place ID<input name="maps_place_id" maxlength="255" value="{{ $adminText(old('maps_place_id', $store->maps_place_id)) }}"><small>A verified Place ID and address enable the directions link.</small></label>
+            <label class="admin-field full">Google Maps Place ID<input name="maps_place_id" maxlength="255" value="{{ $adminText(old('maps_place_id', $store->maps_place_id)) }}"><small>Used for directions and the Google Reviews link. When changing listings, replace the embed URL too.</small></label>
+            <label class="admin-field full">Google Maps embed URL<input type="url" name="maps_embed_url" maxlength="4096" value="{{ $adminText(old('maps_embed_url', $store->maps_embed_url)) }}"><small>In Google Maps choose Share → Embed a map. Paste only the iframe src URL starting with https://www.google.com/maps/embed?pb=</small></label>
         </div>
         <div class="admin-panel-header separated"><h2>Social links</h2></div>
         <div class="admin-fields">
@@ -23,7 +24,7 @@
         </div>
         @php($hours = old('hours', $store->exists ? $store->hours->toArray() : []))
         @php($hours = is_array($hours) ? array_filter($hours, 'is_array') : [])
-        <div class="admin-panel-header separated"><div><h2>Opening hours</h2><p>Use Nepal local time. Leave a day without an interval when closed.</p></div></div>
+        <div class="admin-panel-header separated"><div><h2>Opening hours</h2><p>Use Nepal local time. For midnight, enter 00:00 and select Closes next day. Leave a day without an interval when closed.</p></div></div>
         <div class="admin-fields" data-repeat>
             <div class="admin-repeated full" data-rows data-next="{{ $hours ? max(array_map('intval', array_keys($hours))) + 1 : 0 }}">
                 @foreach($hours as $index => $interval)

@@ -30,6 +30,10 @@
             <p>A directions link opens Google Maps when a verified location is available. The external service handles information under its own privacy policy.</p>
         </section>
         <section>
+            <h2>Google Maps</h2>
+            <p>Loading the interactive map on Visit us sends your IP address and browser information to Google.</p>
+        </section>
+        <section>
             <h2>Privacy enquiries</h2>
             <p>See <a class="text-link" href="{{ route('contact') }}">contact and location</a> for the store’s published contact information.</p>
         </section>
