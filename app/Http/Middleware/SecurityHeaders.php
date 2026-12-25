@@ -19,7 +19,7 @@ class SecurityHeaders
         $headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
         $headers->set('Content-Security-Policy', "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
 
-        if ($request->routeIs('home')) {
+        if ($request->routeIs('website-reviews.index')) {
             $headers->set('Content-Security-Policy', $headers->get('Content-Security-Policy')."; img-src 'self' https://*.googleusercontent.com");
         }
 

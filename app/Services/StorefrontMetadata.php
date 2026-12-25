@@ -51,6 +51,15 @@ class StorefrontMetadata
                 $title = $data['content']['seo_title'];
                 $description = $data['content']['seo_description'];
                 break;
+            case 'website-reviews.index':
+                $title = "Customer Reviews | {$brand}";
+                $description = "Read visitor ratings and reviews of {$brand}, share your experience or view separate reviews on Google Maps.";
+                $page = $data['entries']->currentPage();
+                if ($page > 1) {
+                    $parameters['page'] = $page;
+                    $title .= " — Page {$page}";
+                }
+                break;
             case 'contact':
                 $title = "Contact and location | {$brand}";
                 $description = "View opening hours, contact details and directions for {$brand}.";

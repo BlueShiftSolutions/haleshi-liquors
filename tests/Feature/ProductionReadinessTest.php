@@ -77,7 +77,7 @@ class ProductionReadinessTest extends TestCase
         }
         $this->assertSame([
             'https://shop.example.test/', 'https://shop.example.test/catalogue',
-            'https://shop.example.test/about', 'https://shop.example.test/contact',
+            'https://shop.example.test/about', 'https://shop.example.test/website-reviews', 'https://shop.example.test/contact',
             'https://shop.example.test/catalogue/category/group', 'https://shop.example.test/catalogue/released-bottle',
         ], $indexed);
         $this->get('https://shop.example.test/robots.txt')->assertSee('Disallow: /')->assertDontSee('Sitemap:');

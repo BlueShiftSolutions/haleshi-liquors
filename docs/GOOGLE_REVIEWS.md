@@ -1,6 +1,6 @@
 # Customer Reviews
 
-The review_settings migration creates one disabled row, separate from the store directions settings. Run migrations with the release before serving the new homepage. Deploy the rebuilt CSS and public/js/reviews.js with the PHP changes.
+The review_settings migration creates one disabled row, separate from the store directions settings. Run migrations with the release before serving the Reviews page. Deploy the rebuilt CSS and public/js/reviews.js with the PHP changes.
 
 ## Before activation
 

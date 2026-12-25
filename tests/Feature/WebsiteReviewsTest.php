@@ -19,9 +19,24 @@ class WebsiteReviewsTest extends TestCase
     private const ADMIN = '/admin/website-reviews';
     private const INPUT = ['visitor_name' => 'परीक्षण', 'rating' => '5', 'review_text' => 'यो केवल परीक्षण सामग्री हो।'];
 
+    public function test_reviews_are_only_on_the_dedicated_page_with_navigation_and_seo(): void
+    {
+        Http::fake();
+        $home = $this->get('/')->assertOk()->assertDontSee('Write a Review')
+            ->assertDontSee('View Google Reviews')->assertDontSee('id="customer-reviews"', false)
+            ->assertSessionMissing('website_review_opened');
+        $this->assertSame(2, substr_count($home->getContent(), '>Reviews</a>'));
+        $page = $this->get(self::PATH)->assertOk()->assertSee('Write a Review')->assertSee('View Google Reviews')
+            ->assertSee('Customer Reviews | Halesi Liquors')->assertSee('property="og:description"', false)
+            ->assertSee('rel="canonical" href="'.url(self::PATH).'"', false);
+        $this->assertSame(2, preg_match_all('/aria-current="page"\s*>Reviews</', $page->getContent()));
+        $this->get('/sitemap.xml')->assertSee('/website-reviews');
+        Http::assertNothingSent();
+    }
+
     private function openForm(): void
     {
-        $response = $this->get('/')->assertOk();
+        $response = $this->get(self::PATH)->assertOk();
         $cookie = config('session.cookie');
         $this->withCookie($cookie, $response->getCookie($cookie)->getValue());
         $this->travel(3)->seconds();
@@ -36,12 +51,12 @@ class WebsiteReviewsTest extends TestCase
     {
         Http::fake();
         $before = DB::table('review_settings')->first();
-        $this->get('/')->assertSee('No website reviews yet')->assertDontSee('0.0 / 5')
+        $this->get(self::PATH)->assertSee('No website reviews yet')->assertDontSee('0.0 / 5')
             ->assertSee('query_place_id=ChIJdc3CCzwb6zkROSWZURMn8PE')
             ->assertSee('target="_blank" rel="noopener noreferrer"', false)->assertDontSee('data-reviews', false);
         $this->openForm();
-        $this->post(self::PATH, self::INPUT)->assertRedirect(route('home').'#customer-reviews');
-        $this->get('/')->assertSee(self::INPUT['review_text'])->assertSee('5.0')->assertSee('now published');
+        $this->post(self::PATH, self::INPUT)->assertRedirect(route('website-reviews.index').'#customer-reviews');
+        $this->get(self::PATH)->assertSee(self::INPUT['review_text'])->assertSee('5.0')->assertSee('now published');
         $this->get(self::PATH)->assertSee(self::INPUT['visitor_name']);
         $this->assertEquals($before, DB::table('review_settings')->first());
         Http::assertNothingSent();
@@ -70,7 +85,7 @@ class WebsiteReviewsTest extends TestCase
         $this->openForm();
         $text = '<script>alert(1)</script>';
         $this->post(self::PATH, ['rating' => '1', 'visitor_name' => '<b>Test</b>', 'review_text' => $text])->assertSessionHasNoErrors();
-        $this->get('/')->assertSee($text)->assertDontSee($text, false)->assertSee('1.0');
+        $this->get(self::PATH)->assertSee($text)->assertDontSee($text, false)->assertSee('1.0');
         $this->admin();
         $this->get(self::ADMIN)->assertSee($text)->assertDontSee($text, false)->assertSee('<b>Test</b>');
     }
@@ -178,15 +193,15 @@ class WebsiteReviewsTest extends TestCase
         $this->post(self::PATH)->assertStatus(429);
     }
 
-    public function test_summary_latest_six_and_pagination(): void
+    public function test_summary_and_pagination(): void
     {
         foreach (range(1, 13) as $id) {
             WebsiteReview::create(['visitor_name' => "Fixture-$id-end", 'rating' => $id === 1 ? 1 : 5] + self::INPUT);
         }
-        $this->get('/')->assertSee('4.7')->assertSee('13 reviews')->assertSee('View All Reviews')
-            ->assertSeeInOrder(['Fixture-13-end', 'Fixture-8-end'])->assertDontSee('Fixture-7-end');
+        $this->get(self::PATH)->assertSee('4.7')->assertSee('13 reviews')->assertSeeInOrder(['Fixture-13-end', 'Fixture-8-end']);
         $this->get(self::PATH)->assertSee('Fixture-2-end')->assertDontSee('Fixture-1-end');
-        $this->get(self::PATH.'?page=2')->assertSee('Fixture-1-end')->assertDontSee('Fixture-2-end');
+        $this->get(self::PATH.'?page=2')->assertSee('Fixture-1-end')->assertDontSee('Fixture-2-end')
+            ->assertSee('rel="canonical" href="'.url(self::PATH).'?page=2"', false);
         $this->admin();
         $this->get(self::ADMIN)->assertSee('Fixture-2-end')->assertDontSee('Fixture-1-end');
         $this->get(self::ADMIN.'?page=2')->assertSee('Fixture-1-end');
@@ -205,14 +220,14 @@ class WebsiteReviewsTest extends TestCase
         $this->delete($url, ['confirm_delete' => '999'])->assertSessionHasErrors('confirm_delete');
         $this->delete($url)->assertSessionHasErrors('confirm_delete');
         $this->put($switch, ['accepting' => 0])->assertRedirect();
-        $this->get('/')->assertSee('temporarily paused')->assertSee(self::INPUT['review_text'])->assertDontSee('id="review-form"', false);
+        $this->get(self::PATH)->assertSee('temporarily paused')->assertSee(self::INPUT['review_text'])->assertDontSee('id="review-form"', false);
         $this->post(self::PATH, self::INPUT)->assertForbidden();
         $this->app['auth']->forgetGuards();
         $this->openForm();
         $this->post(self::PATH, self::INPUT)->assertSessionHasErrors('review_text');
         $this->actingAs(Administrator::firstOrFail());
         $this->put($switch, ['accepting' => 1])->assertRedirect();
-        $this->get('/')->assertDontSee('id="review-form"', false);
+        $this->get(self::PATH)->assertDontSee('id="review-form"', false);
         $this->assertDatabaseHas('website_review_controls', ['id' => 1, 'accepting' => true]);
         $this->from(self::ADMIN.'?page=2')->delete($url, ['confirm_delete' => (string) $entry->id])
             ->assertRedirect(route('admin.website-reviews.index'));

@@ -2,27 +2,22 @@
     <div class="wr-head">
         <div>
             <p class="eyebrow">On this website</p>
-            @if ($homepage)
-                <h2 id="wr-title">Customer Reviews</h2>
-            @else
-                <h1 id="wr-title">Customer Reviews</h1>
-            @endif
+            <h1 id="wr-title">Customer Reviews</h1>
             @if ($summary->total)
                 <p class="wr-score"><span aria-hidden="true">★</span> <strong>{{ number_format($summary->average, 1) }}</strong> / 5 · {{ $summary->total }} {{ Str::plural('review', $summary->total) }}</p>
             @else
                 <p>No website reviews yet.{{ $accepting ? ' Be the first to share your experience.' : '' }}</p>
             @endif
         </div>
-        @if (! $homepage && $accepting && auth()->guest())
-            <a class="wr-action" href="{{ route('home') }}#customer-reviews">Write a Review</a>
-        @endif
     </div>
     @if (session('review_success'))
         <p role="status" class="wr-note">{{ session('review_success') }}</p>
     @endif
     @if (! $accepting)
         <p class="wr-note">New reviews are temporarily paused.</p>
-    @elseif ($homepage && auth()->guest())
+    @elseif (auth()->check())
+        <p class="wr-note">You’re signed in as an administrator. Only visitors can submit reviews.</p>
+    @else
         <details class="wr-compose" @if ($errors->any()) open @endif>
             <summary class="wr-action">Write a Review</summary>
             <form method="post" action="{{ route('website-reviews.store') }}" id="review-form">
@@ -73,9 +68,7 @@
             @endforeach
         </div>
     @endif
-    @if ($homepage && $summary->total > 6)
-        <a class="wr-all" href="{{ route('website-reviews.index') }}">View All Reviews →</a>
-    @elseif (! $homepage && $entries->hasPages())
+    @if ($entries->hasPages())
         {{ $entries->links('partials.pagination', ['paginationLabel' => 'Website review pages']) }}
     @endif
 </section>

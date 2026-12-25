@@ -1,6 +1,6 @@
 @extends('admin.layout')
 @section('heading', 'Google Reviews API')
-@section('intro', 'Manage the Google Maps reviews section on the homepage.')
+@section('intro', 'Manage the optional Google Places panel on the Reviews page.')
 @section('admin-content')
     <form class="admin-panel" method="post" action="{{ route('admin.reviews.update') }}">
         @csrf
@@ -27,7 +27,7 @@
             <label class="full">
                 <input type="hidden" name="enabled" value="0">
                 <input type="checkbox" name="enabled" value="1" @checked(old('enabled', $settings->enabled))>
-                Show Customer Reviews on the homepage
+                Show the Google Places panel on the Reviews page
             </label>
             <p class="full">Before enabling, confirm the profile and review link belong to this store and publish your privacy policy and terms.</p>
         </div>

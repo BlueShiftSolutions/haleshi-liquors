@@ -951,6 +951,11 @@
             box-shadow:0 6px 18px #27121533;
             border:1px solid var(--line);
         }
+        .menu nav a[aria-current] {
+            color:var(--red);
+            box-shadow:inset 3px 0 var(--red);
+            background:#faf3ee;
+        }
         .menu nav a {
             display:flex;
             align-items:center;
@@ -1498,6 +1503,11 @@
     }
     .desktop-nav {
         flex-wrap:nowrap;
+    }
+    @media (min-width:641px) and (max-width:767px) {
+        .header-inner {gap:10px}
+        .desktop-nav {gap:10px}
+        .header-action {font-size:13px;gap:5px}
     }
     /* Uploaded artwork determines the panel height. Product photos keep their own sizing. */
     .hero--uploaded .hero-figure {

@@ -33,7 +33,7 @@ class IndexingController
             $xml->endElement();
         };
 
-        foreach (['home', 'catalogue', 'about', 'contact'] as $route) {
+        foreach (['home', 'catalogue', 'about', 'website-reviews.index', 'contact'] as $route) {
             $add($route);
         }
 

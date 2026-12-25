@@ -40,9 +40,9 @@ class ReviewsTest extends TestCase
         $this->put('/admin/reviews', ['review_url' => 'https://g.page.evil.test/r/a/review'] + $values)
             ->assertSessionHasErrors('review_url');
         $this->put('/admin/reviews', $values)->assertSessionHasNoErrors();
-        $this->get('/')->assertSee('Show Reviews')->assertSee(self::URL)->assertDontSee('server-only-fixture');
+        $this->get('/website-reviews')->assertSee('Show Reviews')->assertSee(self::URL)->assertDontSee('server-only-fixture');
         $this->put('/admin/reviews', ['enabled' => 0] + $values)->assertSessionHasNoErrors();
-        $this->get('/')->assertDontSee('Show Reviews');
+        $this->get('/website-reviews')->assertDontSee('Show Reviews');
         Http::assertNothingSent();
     }
 
@@ -50,7 +50,7 @@ class ReviewsTest extends TestCase
     {
         $this->enable();
         Http::fake(['places.googleapis.com/*' => Http::response(['id' => self::ID, 'reviews' => array_fill(0, 6, [])])]);
-        $home = $this->get('/')->assertSee('Write a Review');
+        $home = $this->get('/website-reviews')->assertSee('Write a Review');
         $cookie = config('session.cookie');
         $this->withCredentials()->withCookie($cookie, $home->getCookie($cookie)->getValue());
         Http::assertNothingSent();

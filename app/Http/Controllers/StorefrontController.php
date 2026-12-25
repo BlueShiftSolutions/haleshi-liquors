@@ -24,16 +24,7 @@ class StorefrontController
     {
         $store = $this->store();
 
-        $reviews = app(\App\Services\GoogleReviews::class);
-        $settings = $reviews->settings();
-
-        if (! $request->session()->has('website_review_opened')) {
-            $request->session()->put('website_review_opened', now()->timestamp);
-        }
-
         return view('welcome', [
-            'websiteReviews' => app(\App\Services\WebsiteReviews::class)->listing(true),
-            'reviewSettings' => $reviews->visible($settings) ? $settings : null,
             'categories' => Category::query()->whereHas('products', fn ($query) => $query->published())->ordered()->get(),
             'products' => $this->cards()->where('is_featured', true)->latest('published_at')->orderBy('id')->limit(8)->get(),
             'store' => $store,

@@ -9,13 +9,13 @@ use Illuminate\Validation\ValidationException;
 
 class WebsiteReviews
 {
-    public function listing(bool $homepage = false): array
+    public function listing(): array
     {
         $query = WebsiteReview::latest()->orderByDesc('id');
 
         return [
             'summary' => WebsiteReview::summary(),
-            'entries' => $homepage ? $query->limit(6)->get() : $query->paginate(12),
+            'entries' => $query->paginate(12),
             'accepting' => DB::table('website_review_controls')->where('id', 1)->value('accepting'),
         ];
     }

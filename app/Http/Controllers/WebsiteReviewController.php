@@ -2,15 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\GoogleReviews;
 use App\Services\WebsiteReviews;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
 class WebsiteReviewController
 {
-    public function index(WebsiteReviews $reviews)
+    public function index(Request $request, WebsiteReviews $reviews, GoogleReviews $google)
     {
-        return view('website-reviews', $reviews->listing());
+        if (! $request->session()->has('website_review_opened')) {
+            $request->session()->put('website_review_opened', now()->timestamp);
+        }
+        $settings = $google->settings();
+
+        return view('website-reviews', $reviews->listing() + [
+            'reviewSettings' => $google->visible($settings) ? $settings : null,
+        ]);
     }
 
     public function store(Request $request, WebsiteReviews $reviews)
@@ -19,10 +27,10 @@ class WebsiteReviewController
         try {
             $this->submit($request, $reviews);
         } catch (ValidationException $error) {
-            throw $error->redirectTo(route('home').'#customer-reviews');
+            throw $error->redirectTo(route('website-reviews.index').'#customer-reviews');
         }
 
-        return redirect(route('home').'#customer-reviews')->with('review_success', 'Thank you. Your review is now published.');
+        return redirect(route('website-reviews.index').'#customer-reviews')->with('review_success', 'Thank you. Your review is now published.');
     }
 
     private function submit(Request $request, WebsiteReviews $reviews): void
