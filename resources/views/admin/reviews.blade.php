@@ -1,5 +1,5 @@
 @extends('admin.layout')
-@section('heading', 'Customer Reviews')
+@section('heading', 'Google Reviews API')
 @section('intro', 'Manage the Google Maps reviews section on the homepage.')
 @section('admin-content')
     <form class="admin-panel" method="post" action="{{ route('admin.reviews.update') }}">

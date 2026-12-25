@@ -1,4 +1,4 @@
-<nav class="pagination" aria-label="Catalogue pagination">
+<nav class="pagination" aria-label="{{ $paginationLabel ?? 'Catalogue pagination' }}">
     @if (!$paginator->onFirstPage())
         <a href="{{ $paginator->previousPageUrl() }}" rel="prev">Previous</a>
     @elseif ($numbered ?? false)

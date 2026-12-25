@@ -17,7 +17,8 @@
                     ['admin.categories.index', 'admin.categories.*', 'Categories'],
                     ['admin.settings.edit', 'admin.settings.*', 'Store settings'],
                     ['admin.slides.index', 'admin.slides.*', 'Side Slideshows'],
-                    ['admin.reviews.edit', 'admin.reviews.*', 'Customer Reviews'],
+                    ['admin.website-reviews.index', 'admin.website-reviews.*', 'Website Reviews'],
+                    ['admin.reviews.edit', 'admin.reviews.*', 'Google Reviews API'],
                     ['admin.password.edit', 'admin.password.*', 'Password'],
                 ] as [$route, $pattern, $label])
                     <a href="{{ route($route) }}" @if(request()->routeIs($pattern)) aria-current="page" @endif>{{ $label }}</a>

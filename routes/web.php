@@ -34,6 +34,10 @@ Route::get('/store-media/{slot}/{key}', [SettingsController::class, 'image'])
 
 Route::get('/side-media/{key}', SideSlideMediaController::class)->whereUuid('key')->name('side-media.show');
 
+Route::get('/website-reviews', [\App\Http\Controllers\WebsiteReviewController::class, 'index'])->name('website-reviews.index');
+Route::post('/website-reviews', [\App\Http\Controllers\WebsiteReviewController::class, 'store'])
+    ->middleware('throttle:website-reviews')->name('website-reviews.store');
+
 Route::post('/reviews', [\App\Http\Controllers\ReviewsController::class, 'show'])
     ->middleware('throttle:google-reviews')->name('reviews.show');
 
@@ -44,6 +48,11 @@ Route::prefix('admin')->group(function (): void {
     });
 
     Route::middleware(['auth', 'auth.session', 'can:access-admin'])->name('admin.')->group(function (): void {
+        Route::controller(\App\Http\Controllers\Admin\WebsiteReviewController::class)->prefix('website-reviews')->name('website-reviews.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::put('/submissions', 'toggle')->name('toggle');
+            Route::delete('/{review}', 'destroy')->whereNumber('review')->name('destroy');
+        });
         Route::get('/reviews', [\App\Http\Controllers\ReviewsController::class, 'edit'])->name('reviews.edit');
         Route::put('/reviews', [\App\Http\Controllers\ReviewsController::class, 'update'])->name('reviews.update');
         Route::get('/', DashboardController::class)->name('home');
