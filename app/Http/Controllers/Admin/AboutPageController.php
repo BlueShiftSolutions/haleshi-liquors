@@ -38,6 +38,12 @@ class AboutPageController
             'contact_url' => ['nullable', 'required_with:contact_label', 'string', 'max:500', $this->safeDestination(...)],
             'seo_title' => ['required', 'string', 'max:100'],
             'seo_description' => ['required', 'string', 'max:155'],
+            'gallery' => ['sometimes', 'array:0,1,2,3', 'size:4'],
+            'gallery.*' => ['array:image,caption,alt,remove'],
+            'gallery.*.image' => ['nullable', 'file', 'max:5120', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp'],
+            'gallery.*.caption' => ['nullable', 'string', 'max:300'],
+            'gallery.*.alt' => ['nullable', 'string', 'max:240'],
+            'gallery.*.remove' => ['sometimes', 'boolean'],
             'sections' => ['sometimes', 'array', 'max:16'],
             'sections.*' => ['array:id,title,body,enabled,image,alt,remove_photo'],
             'sections.*.id' => ['nullable', 'uuid', 'distinct:strict'],
@@ -55,7 +61,11 @@ class AboutPageController
                 $page = $this->lockedPage((int) $data['revision']);
                 $previous = $page->imageKeys();
                 $existing = array_column($page->draft['sections'], null, 'id');
-                $draft = Arr::except($data, ['revision', 'sections']);
+                $draft = Arr::except($data, ['revision', 'sections', 'gallery']);
+                $draft['gallery'] = $page->draft['gallery'] ?? [];
+                if (isset($data['gallery'])) {
+                    $draft['gallery'] = $this->saveGallery($data['gallery'], $draft['gallery'], $images, $uploads);
+                }
                 $draft['sections'] = [];
 
                 foreach ($data['sections'] ?? [] as $fields) {
@@ -119,6 +129,28 @@ class AboutPageController
         });
 
         return to_route('admin.about-page.edit')->with('status', 'About page published.');
+    }
+
+    private function saveGallery(array $rows, array $saved, AboutPageImages $images, array &$uploads): array
+    {
+        // Form order determines placement. Original slot numbers identify trusted saved files.
+        $gallery = [];
+        foreach ($rows as $slot => $row) {
+            $photo = $saved[$slot] ?? null;
+            if (! empty($row['remove'])) {
+                $photo = null;
+            }
+            if (isset($row['image'])) {
+                $photo = $images->store($row['image']);
+                $uploads[] = $photo['key'];
+            }
+            if ($photo && blank($row['alt'] ?? null)) {
+                throw ValidationException::withMessages(["gallery.$slot.alt" => 'Describe each uploaded store photograph in the alt text field.']);
+            }
+            $gallery[] = $photo ? [...$photo, 'caption' => $row['caption'] ?? '', 'alt' => $row['alt']] : null;
+        }
+
+        return $gallery;
     }
 
     private function lockedPage(int $revision): AboutPage

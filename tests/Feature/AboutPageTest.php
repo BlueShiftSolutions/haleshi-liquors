@@ -87,6 +87,54 @@ class AboutPageTest extends TestCase
         Storage::disk('local')->assertMissing("about-sections/{$disabledKey}.webp");
     }
 
+    public function test_store_photos_follow_draft_order_and_publication(): void
+    {
+        Storage::fake('local');
+        $this->actingAs(Administrator::create(['email' => 'gallery@example.test', 'password' => 'fixture password only']));
+        $page = AboutPage::findOrFail(1);
+        $save = route('admin.about-page.save');
+        $publish = route('admin.about-page.publish');
+        $fields = ['revision' => $page->revision] + $page->draft;
+        $rows = array_fill(0, 4, ['alt' => '', 'caption' => '']);
+        $this->assertSame(4, substr_count($this->get('/about')->getContent(), 'Photo coming soon'));
+        $this->get(route('admin.about-page.edit'))->assertOk()->assertSee('Store photography');
+        $rows[1]['image'] = UploadedFile::fake()->create('bad.svg', 12, 'image/svg+xml');
+        $this->put($save, ['gallery' => $rows] + $fields)->assertSessionHasErrors('gallery.1.image');
+        $rows[1]['image'] = UploadedFile::fake()->image('fixture.jpg', 420, 300);
+        $this->put($save, ['gallery' => $rows] + $fields)->assertSessionHasErrors('gallery.1.alt');
+        $this->assertEmpty(Storage::disk('local')->allFiles());
+        $rows[1]['alt'] = 'Front entrance';
+        $rows[1]['caption'] = '<script>test</script>';
+        $this->put($save, ['gallery' => $rows] + $fields)->assertSessionHasNoErrors();
+        $key = $page->refresh()->draft['gallery'][1]['key'];
+        $media = route('about.media', $key);
+        $this->get($media)->assertNotFound();
+        $this->get(route('admin.about-page.preview'))->assertSee('Front entrance')->assertSee('loading="lazy"', false);
+        $this->post($publish, ['revision' => $page->revision])->assertRedirect();
+        $this->get($media)->assertOk()->assertHeader('Content-Type', 'image/webp');
+        $this->get('/about')->assertSee('&lt;script&gt;test&lt;/script&gt;', false);
+        unset($rows[1]['image']);
+        $rows[1]['alt'] = 'Updated entrance';
+        $rows = [1 => $rows[1]] + $rows;
+        $fields['revision'] = $page->refresh()->revision;
+        $this->put($save, ['gallery' => $rows] + $fields)->assertSessionHasNoErrors();
+        $this->assertSame($key, $page->refresh()->draft['gallery'][0]['key']);
+        $this->get(route('admin.about-page.preview'))->assertSee('Updated entrance');
+        $rows = array_values($rows);
+        $rows[0]['image'] = UploadedFile::fake()->image('replacement.png');
+        $fields['revision'] = $page->revision;
+        $this->put($save, ['gallery' => $rows] + $fields)->assertSessionHasNoErrors();
+        $this->assertNotSame($key, $page->refresh()->draft['gallery'][0]['key']);
+        $this->get($media)->assertOk();
+        unset($rows[0]['image']);
+        $rows[0]['remove'] = true;
+        $fields['revision'] = $page->revision;
+        $this->put($save, ['gallery' => $rows] + $fields)->assertSessionHasNoErrors();
+        $this->post($publish, ['revision' => $page->refresh()->revision])->assertRedirect();
+        $this->get($media)->assertNotFound();
+        $this->assertEmpty(Storage::disk('local')->allFiles());
+    }
+
     public function test_unsafe_visit_destinations_are_rejected(): void
     {
         $admin = Administrator::create(['email' => 'about@example.test', 'password' => 'fixture password only']);

@@ -7,10 +7,26 @@
         @if ($preview)
             <p class="admin-alert">Draft preview · <a class="text-link" href="{{ route('admin.about-page.edit') }}">Return to the editor</a></p>
         @endif
-        <header class="about-intro">
-            <h1>{{ $content['title'] }}</h1>
-            <p class="page-intro">{{ $content['intro'] }}</p>
-        </header>
+        <div class="shop-story">
+            <header class="about-intro">
+                <h1>{{ $content['title'] }}</h1>
+                <p class="page-intro">{{ $content['intro'] }}</p>
+            </header>
+            @include('partials.store-photo', ['slot' => 0])
+        </div>
+        <section class="shop-gallery" aria-label="Store photographs">
+            @foreach ([1, 2, 3] as $slot)
+                @include('partials.store-photo', compact('slot'))
+            @endforeach
+        </section>
+        @if (array_filter($content['gallery'] ?? []))
+            <dialog class="shop-viewer" aria-label="Enlarged store photograph">
+                <button type="button" autofocus>Close ×</button>
+                <img alt="">
+                <p></p>
+            </dialog>
+            <script src="{{ asset('js/store-gallery.js') }}" defer></script>
+        @endif
 
         @foreach ($content['sections'] as $section)
             @php

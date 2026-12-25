@@ -24,6 +24,7 @@
     <form method="post" action="{{ route('admin.about-page.save') }}" enctype="multipart/form-data" id="about-page-editor">
         @csrf @method('PUT')
         <input type="hidden" name="revision" value="{{ is_scalar(old('revision')) ? old('revision') : $about->revision }}">
+        @include('admin.partials.store-gallery')
         @foreach ([
             'Introduction' => [
                 'title' => ['Page title', 180, 1, true],

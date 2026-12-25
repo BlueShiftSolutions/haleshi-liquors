@@ -17,7 +17,7 @@ class AboutPageImages
         [$bytes, $width, $height] = $this->encoder->encode($file);
         $key = (string) Str::uuid();
 
-        if (! Storage::disk('local')->put($this->path($key), $bytes)) {
+        if (! Storage::disk('local')->put(self::path($key), $bytes)) {
             throw ValidationException::withMessages(['sections' => 'The section image could not be saved. Please try again.']);
         }
 
@@ -28,7 +28,8 @@ class AboutPageImages
     {
         $sections = $content['sections'];
         $allowed = collect($sections)->contains(fn (array $section) => ($preview || $section['enabled']) && ($section['photo']['key'] ?? null) === $key);
-        $path = $this->path($key);
+        $allowed = $allowed || in_array($key, array_column($content['gallery'] ?? [], 'key'), true);
+        $path = self::path($key);
         $disk = Storage::disk('local');
 
         abort_unless($allowed && $disk->exists($path), 404);
@@ -38,10 +39,15 @@ class AboutPageImages
 
     public function discard(string $key): void
     {
-        $this->encoder->discard($this->path($key));
+        $this->encoder->discard(self::path($key));
     }
 
-    private function path(string $key): string
+    public static function available(string $key): bool
+    {
+        return Str::isUuid($key) && Storage::disk('local')->exists(self::path($key));
+    }
+
+    private static function path(string $key): string
     {
         return "about-sections/{$key}.webp";
     }

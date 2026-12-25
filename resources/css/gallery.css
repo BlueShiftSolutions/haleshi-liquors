@@ -1,0 +1,77 @@
+.shop-story, .shop-gallery {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    gap: clamp(16px, 2vw, 32px);
+    align-items: center;
+}
+.shop-gallery {
+    margin-top: clamp(16px, 2vw, 32px);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+}
+.shop-story .page-intro { margin-top: 18px; }
+.shop-photo { margin: 0; }
+.shop-photo a, .shop-placeholder {
+    position: relative;
+    display: flex;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    border-radius: 14px;
+    background: #faf3e6;
+}
+.shop-placeholder {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #d8c0a6;
+    color: #6b1932;
+    font: 500 clamp(17px, 1.6vw, 24px)/1.3 Georgia, serif;
+    background: radial-gradient(ellipse at center, #fffaf0, #f5e7d4);
+}
+.shop-placeholder::before {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    border: 1px solid currentColor;
+    opacity: .24;
+    border-radius: 8px;
+}
+.shop-story .shop-placeholder {
+    background: linear-gradient(125deg, #481122, #7a233b);
+    color: #fff1d8;
+}
+.shop-story svg { width: 84px; height: 74px; }
+.shop-photo a { cursor: zoom-in; }
+.shop-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.shop-photo a span {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    background: #481122;
+    color: white;
+    border-radius: 50%;
+    font-size: 24px;
+    width: 40px;
+    line-height: 40px;
+    text-align: center;
+}
+.shop-photo figcaption { padding-top: 10px; color: #655b58; }
+.shop-viewer {
+    margin: auto;
+    padding: 14px;
+    border-radius: 12px;
+    background: #fffaf0;
+    color: #481122;
+    overflow-wrap: anywhere;
+    max-width: 94vw;
+}
+.shop-viewer::backdrop { background: rgb(32 12 18 / 85%); }
+.shop-viewer img { max-height: 72dvh; max-width: 100%; object-fit: contain; margin: auto; }
+.shop-viewer button { display: block; margin-left: auto; min-height: 44px; cursor: pointer; font-weight: bold; }
+.gallery-edit { border-top: 1px solid #ddcdca; padding: 16px 0; margin-top: 20px; min-width: 0; }
+.gallery-edit legend { font-weight: bold; padding-right: 12px; }
+.gallery-edit .admin-actions { margin-bottom: 12px; flex-wrap: wrap; }
+@media (max-width: 740px) {
+    .shop-story, .shop-gallery { grid-template-columns: minmax(0, 1fr); }
+}
