@@ -21,7 +21,13 @@
         @if ($showHeroImage)
             <figure class="hero-figure">
                 @if ($store?->hero_key)
-                    <div class="hero-image"><img src="{{ route('store-media.show', ['hero', $store->hero_key]) }}" alt="" fetchpriority="high"></div>
+                    @php($heroUrl = route('store-media.show', ['hero', $store->hero_key]))
+                    <div class="hero-image">
+                        <img src="{{ $heroUrl }}?w=640"
+                            srcset="{{ $heroUrl }}?w=400 400w, {{ $heroUrl }}?w=640 640w, {{ $heroUrl }}?w=880 880w, {{ $heroUrl }}?w=1280 1280w"
+                            sizes="(max-width: 900px) 92vw, (max-width: 1350px) 44vw, 589px"
+                            alt="" loading="eager" fetchpriority="high">
+                    </div>
                 @elseif ($heroPhoto)
                     <a class="hero-image" href="{{ route('products.show', $heroProduct->slug) }}" aria-label="View {{ $heroProduct->name }}">
                         <img src="{{ route('product-images.show', $heroPhoto->object_key) }}" width="{{ $heroPhoto->width }}" height="{{ $heroPhoto->height }}" alt="{{ $heroPhoto->alt_text }}" fetchpriority="high">

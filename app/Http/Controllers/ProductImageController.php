@@ -46,12 +46,21 @@ class ProductImageController
             'Cache-Control' => 'private, no-store',
         ];
 
-        if ($request->query('size') === 'card' && max($image->width, $image->height) > ProductImageUpload::CARD_MAX_EDGE) {
+        if ($request->query('size') === 'card') {
+            $headers['Cache-Control'] = 'private, no-cache';
+            $response = response('', 200, $headers)->setEtag($key.'-card');
+            if ($response->isNotModified($request)) {
+                return $response;
+            }
+            if (max($image->width, $image->height) <= ProductImageUpload::CARD_MAX_EDGE) {
+                return $disk->response($path, null, $headers)->setEtag($key.'-card');
+            }
+
             // Upload replacement assigns a new object key. Check publication before reading the cache.
             $bytes = Cache::store('file')->remember("product-card-webp:{$image->object_key}", now()->addDay(),
                 fn () => $upload->cardImage($disk->get($path)));
 
-            return response($bytes, 200, $headers);
+            return $response->setContent($bytes);
         }
 
         return $disk->response($path, null, $headers);

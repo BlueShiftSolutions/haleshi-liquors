@@ -109,6 +109,21 @@ class ProductImageUpload
         return $this->resize($source, 1600);
     }
 
+    public function responsiveWebp(string $original, int $width): string
+    {
+        $source = @imagecreatefromstring($original);
+        if (! $source) {
+            return $original;
+        }
+
+        // Uploaded artwork may already be smaller than the requested width.
+        $scale = min(1, $width / imagesx($source));
+        $edge = (int) round(max(imagesx($source), imagesy($source)) * $scale);
+        $bytes = $this->resize($source, max(1, $edge))[0];
+
+        return strlen($bytes) < strlen($original) ? $bytes : $original;
+    }
+
     public function cardImage(string $original): string
     {
         $source = @imagecreatefromstring($original);

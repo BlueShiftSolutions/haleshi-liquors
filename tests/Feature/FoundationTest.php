@@ -173,8 +173,10 @@ class FoundationTest extends TestCase
         $card = $this->get($url.'?size=card')->assertOk()->assertHeader('Content-Type', 'image/webp');
         $this->assertSame([640, 150, IMAGETYPE_WEBP], array_slice(getimagesizefromstring($card->getContent()), 0, 3));
         $this->assertLessThan(strlen(Storage::disk('local')->get($path)), strlen($card->getContent()));
+        $headers = ['If-None-Match' => $card->getEtag()];
+        $this->get($url.'?size=card', $headers)->assertStatus(304);
         $product->update(['archived_at' => now()]);
-        $this->get($url.'?size=card')->assertNotFound();
+        $this->get($url.'?size=card', $headers)->assertNotFound();
     }
 
     public function test_image_upload_rejects_disallowed_names_bytes_and_dimensions(): void

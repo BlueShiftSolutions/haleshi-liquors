@@ -169,7 +169,19 @@ class AdministrationTest extends TestCase
         $this->get('/contact')->assertSee('Fixture address')->assertSee('Test_place')->assertSee('9:00 AM – 5:00 PM');
         $this->get(route('store-media.show', ['logo', $store->logo_key]))->assertOk()->assertHeader('Content-Type', 'image/webp');
         $this->get(route('store-media.show', ['hero', $store->logo_key]))->assertNotFound();
-        $this->put('/admin/settings', ['remove_logo' => '1'])->assertRedirect();
+        $url = route('store-media.show', ['hero', $store->hero_key]);
+        $small = $this->get($url.'?w=400')->assertOk()->assertHeader('Content-Type', 'image/webp');
+        $this->assertSame([400, 222, IMAGETYPE_WEBP], array_slice(getimagesizefromstring($small->getContent()), 0, 3));
+        $this->assertSame(86400, $small->getMaxAge());
+        $headers = ['If-None-Match' => $small->getEtag()];
+        $this->get($url.'?w=400', $headers)->assertStatus(304);
+        $this->get($url.'?w=640', $headers)->assertOk();
+        $this->put('/admin/settings', [
+            'remove_logo' => '1',
+            'hero' => UploadedFile::fake()->image('new.png', 800, 640),
+        ])->assertRedirect()->assertSessionHasNoErrors();
+        $this->get($url.'?w=400', $headers)->assertNotFound();
+        $this->get(route('store-media.show', ['hero', $store->fresh()->hero_key]).'?w=400', $headers)->assertOk();
         $this->get(route('store-media.show', ['logo', $store->logo_key]))->assertNotFound();
         Storage::disk('local')->assertMissing('store-brand/'.$store->logo_key.'.webp');
     }

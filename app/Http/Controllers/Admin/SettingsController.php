@@ -9,12 +9,13 @@ use App\Services\StoreLinks;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 class SettingsController
@@ -101,14 +102,32 @@ class SettingsController
         return to_route('admin.settings.edit')->with('status', 'Store settings saved.');
     }
 
-    public function image(string $slot, string $key): StreamedResponse
+    public function image(string $slot, string $key, Request $request, ProductImageUpload $encoder): Response
     {
         abort_unless(SitePublication::showStoreDetails() && in_array($slot, ['logo', 'hero'], true) && Str::isUuid($key), 404);
         $active = StoreSetting::query()->whereKey(1)->value($slot.'_key');
         $path = self::path($key);
         abort_unless($active === $key && Storage::disk('local')->exists($path), 404);
 
-        return Storage::disk('local')->response($path, null, ['Content-Type' => 'image/webp', 'Cache-Control' => 'private, no-store']);
+        $width = $request->query('w');
+        $allowed = $slot === 'hero' ? ['400', '640', '880', '1280'] : ['160', '320'];
+        $variant = in_array($width, $allowed, true) ? $width : null;
+        $headers = ['Content-Type' => 'image/webp', 'Cache-Control' => 'private, max-age=86400'];
+        $etag = $key.'-'.($variant ?? 'original').'-v1';
+        $response = response('', 200, $headers)->setEtag($etag);
+        if ($response->isNotModified($request)) {
+            return $response;
+        }
+
+        $disk = Storage::disk('local');
+        if (! $variant) {
+            return $disk->response($path, null, $headers)->setEtag($etag);
+        }
+
+        $bytes = Cache::store('file')->remember("store-webp:$etag", now()->addDay(),
+            fn () => $encoder->responsiveWebp($disk->get($path), (int) $variant));
+
+        return $response->setContent($bytes);
     }
 
     private static function path(string $key): string
