@@ -1525,7 +1525,7 @@
     .hero--uploaded .hero-image img {
         width:100%;
         height:auto;
-        padding:0;
+        padding:14px;
         mix-blend-mode:normal;
         transform:none;
     }
